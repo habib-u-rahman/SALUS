@@ -10,12 +10,16 @@ dashboards for patient/doctor/nurse/admin).
    ```
    python -m venv .venv
    .venv\Scripts\activate
-   pip install -r requirements.txt -r requirements-dev.txt
+   pip install -r requirements/base.txt -r requirements/dev.txt
    ```
+   (`requirements/ai.txt` - PyTorch, LangGraph, ChromaDB, etc. - is heavier
+   and only needed once Modules 2/3/5/6 stop being stubs.
+   `requirements.txt` at the root of this folder installs base+ai together.)
 2. Copy `.env.example` to `.env` and fill in real values.
-3. Run database migrations: `alembic upgrade head`.
-4. Start the API: `uvicorn app.main:app --reload`.
-5. Check `http://127.0.0.1:8000/health`.
+3. Start PostgreSQL (from the repo root): `docker compose up -d db`.
+4. Run database migrations: `alembic upgrade head`.
+5. Start the API: `uvicorn app.main:app --reload`.
+6. Check `http://127.0.0.1:8000/health`.
 
 ## Layout: one folder per proposal module
 

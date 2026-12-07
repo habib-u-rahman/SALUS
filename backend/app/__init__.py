@@ -1,4 +1,5 @@
 """SALUS FastAPI backend package.
 
-Belongs to: Module 1 Data Intake.
+Belongs to: shared infrastructure (the backend package root, not owned by
+any single module).
 """

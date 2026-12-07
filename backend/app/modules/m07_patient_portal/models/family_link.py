@@ -3,8 +3,14 @@
 Belongs to: Module 7 Patient Portal.
 """
 
-from app.db.base import Base
 
+class FamilyLink:
+    """TODO: SQLAlchemy model (inherit app.db.base.Base + TimestampMixin).
 
-class FamilyLink(Base):
-    pass
+    Planned columns:
+    - id: Mapped[int] primary key
+    - patient_user_id: Mapped[int] foreign key -> m09_auth_rbac.User
+    - family_member_user_id: Mapped[int] foreign key -> m09_auth_rbac.User
+    - relationship: Mapped[str] e.g. "parent", "child", "spouse"
+    - can_manage_medicines: Mapped[bool] default False
+    """

@@ -1,23 +1,2 @@
-fastapi
-uvicorn
-pydantic
-pydantic-settings
-sqlalchemy
-alembic
-psycopg[binary]
-python-jose
-passlib[bcrypt]
-websockets
-apscheduler
-httpx
-torch
-scikit-learn
-opencv-python
-pytesseract
-ultralytics
-langgraph
-langchain
-chromadb
-sentence-transformers
-groq
-google-generativeai
+-r requirements/base.txt
+-r requirements/ai.txt

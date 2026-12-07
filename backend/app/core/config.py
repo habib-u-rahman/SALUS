@@ -1,16 +1,64 @@
-"""Application settings loaded from environment variables / .env using Pydantic Settings (DATABASE_URL, JWT secrets, API keys, thresholds).
+"""Application settings loaded from environment variables / .env using
+Pydantic Settings: database connection, JWT auth, token lifetimes, CORS,
+outbound email, external AI/data-source API keys, and the admin-tunable
+sepsis alert threshold default.
 
-Belongs to: Module 1 Data Intake.
+Belongs to: shared infrastructure (app/core), used by every module.
 """
 
-from pydantic_settings import BaseSettings
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Typed settings object populated from the environment."""
+    """Typed settings object populated from the environment / .env file."""
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    APP_ENV: str = "development"
+    API_PREFIX: str = "/api/v1"
+
+    DATABASE_URL: str = "postgresql+psycopg://salus:salus@localhost:5432/salus"
+    TEST_DATABASE_URL: str = "postgresql+psycopg://salus:salus@localhost:5432/salus_test"
+
+    JWT_SECRET: str = "change-me"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_MINUTES: int = 15
+    REFRESH_TOKEN_DAYS: int = 7
+    EMAIL_CODE_MINUTES: int = 10
+
+    CORS_ORIGINS: str = "http://localhost:5173"
+    FRONTEND_URL: str = "http://localhost:5173"
+
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = "no-reply@salus.local"
+
+    GROQ_API_KEY: str = ""
+    GEMINI_API_KEY: str = ""
+    OPENROUTER_API_KEY: str = ""
+    OPENFDA_API_KEY: str = ""
+    UMLS_API_KEY: str = ""
+    RXNAV_URL: str = "http://localhost:4000"
+
+    SEPSIS_ALERT_THRESHOLD: float = 0.75
+
+    MODELS_DIR: str = "models_store"
+    UPLOADS_DIR: str = "uploads"
+    CHROMA_DIR: str = "chroma_db"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """CORS_ORIGINS as a list, split on commas (e.g. for multiple frontends)."""
+        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
 
 
-settings = Settings()
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

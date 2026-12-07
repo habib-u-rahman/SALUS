@@ -1,0 +1,12 @@
+torch
+scikit-learn
+opencv-python-headless
+pytesseract
+ultralytics
+langgraph
+langchain
+langchain-groq
+chromadb
+sentence-transformers
+groq
+google-genai

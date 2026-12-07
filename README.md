@@ -639,40 +639,57 @@ Built as a connected graph in **LangGraph**:
 
 ## 📁 Repository Structure
 
-> Planned layout. This will be updated as development progresses.
+> Current layout (the scaffold is in place; module business logic is being
+> filled in incrementally - see each module's files for TODOs).
 
 ```text
 salus/
-├── backend/                  # FastAPI application
+├── backend/                       # FastAPI application
 │   ├── app/
-│   │   ├── api/              # REST + WebSocket routes (role-checked on the server)
-│   │   ├── auth/             # JWT, refresh tokens, password hashing, RBAC
-│   │   ├── fhir/             # FHIR conversion & validation
-│   │   ├── models/           # SQLAlchemy models
-│   │   ├── services/         # RxNav, openFDA, DailyMed, MedlinePlus clients
-│   │   ├── riskbridge/       # Clearance estimation & medicine re-scoring
-│   │   ├── agents/           # LangGraph graph + 10 agents
-│   │   ├── assistant/        # RAG pipeline (ChromaDB)
-│   │   └── generator/        # Demo patient data generator
-│   ├── alembic/              # Database migrations
-│   └── tests/                # pytest
+│   │   ├── core/                  # settings (config.py), logging - shared, not module-owned
+│   │   ├── db/                    # SQLAlchemy Base/session, models_registry, Alembic migrations
+│   │   │   └── migrations/        # Alembic env.py, script template, versions/
+│   │   ├── api/deps.py            # shared get_db / get_current_user dependencies
+│   │   ├── scheduler/             # APScheduler jobs (sepsis scoring, reminders, health)
+│   │   ├── utils/                 # small generic helpers
+│   │   ├── modules/                # one folder per proposal module (see app/modules/README.md)
+│   │   │   ├── m01_data_intake/        # models, schemas, routes, fhir/, generator/
+│   │   │   ├── m02_sepsis_prediction/  # models, schemas, routes, ml/ (LSTM + baselines + qSOFA)
+│   │   │   ├── m03_prescription_recognition/  # models, schemas, routes, vision/ (OCR + pill recognition)
+│   │   │   ├── m04_riskbridge/         # models, schemas, routes, clearance/rules/engine, services/ (RxNorm, openFDA, DailyMed, DDInter, PK brands)
+│   │   │   ├── m05_agents_workflow/    # models, schemas, routes, agents/ (LangGraph state/graph + 10 agents)
+│   │   │   ├── m06_assistant_rag/      # models, routes, rag/ (ingest/retrieve/prompts), services/ (MedlinePlus)
+│   │   │   ├── m07_patient_portal/     # models (family links, reminders, dose log), schemas, routes
+│   │   │   ├── m08_dashboard/          # models (patients/wards/beds, alerts, resources, tasks), routes, websocket/
+│   │   │   ├── m09_auth_rbac/          # models (user, email codes, refresh tokens, staff profiles), security, permissions, services/
+│   │   │   └── m10_admin/              # models (settings, audit log), routes, services/
+│   │   └── main.py                 # composition root: CORS, routers, lifespan, /health, /ws/dashboard
+│   ├── requirements/                # base.txt, ai.txt, dev.txt (requirements.txt includes base+ai)
+│   ├── models_store/                # trained ML weights copied in from ml/ (git-ignored)
+│   ├── uploads/                     # uploaded prescription/medicine images (git-ignored)
+│   ├── alembic.ini
+│   └── tests/                       # pytest, mirrors app/modules/
 ├── ml/
-│   ├── sepsis/               # LSTM, gradient boosting, qSOFA baseline
-│   ├── vision/               # Handwriting OCR + pill classifier
-│   └── notebooks/            # Exploration & experiments
-├── frontend/                 # React + Vite + Tailwind
+│   ├── sepsis/                      # train_lstm.py, train_baselines.py, evaluate.py
+│   ├── vision/                      # train_pill_classifier.py, handwriting_ocr.py
+│   └── notebooks/                   # exploration & experiments
+├── frontend/                        # React 19 + Vite + Tailwind CSS 4
 │   └── src/
-│       ├── pages/            # doctor / nurse / patient / admin
+│       ├── pages/                   # auth/, patient/, nurse/, doctor/, admin/
+│       ├── layouts/                 # AuthLayout, AppLayout
 │       ├── components/
-│       └── services/         # Axios + Socket.IO client
+│       ├── context/                 # AuthContext
+│       ├── routes/                  # role-based route tables
+│       └── services/                # api.js (Axios), socket.js (Socket.IO client)
 ├── data/
-│   └── pk_brand_map.csv      # Pakistani brand → generic ingredient table
+│   └── pk_brand_map.csv             # Pakistani brand → generic ingredient table (header only; raw data not committed)
 ├── docs/
-│   ├── diagrams/             # Architecture, timeline
-│   ├── mockups/              # UI mockups
-│   └── poster/               # FYP poster
-├── docker-compose.yml
-├── .github/workflows/        # GitHub Actions CI
+│   ├── diagrams/                    # architecture.png goes here
+│   ├── mockups/                     # UI mockup images
+│   ├── api/                         # one .md per module's endpoints
+│   └── database.md
+├── docker-compose.yml                # postgres:18 (+ backend service, commented out for now)
+├── .gitignore
 └── README.md
 ```
 
@@ -680,14 +697,15 @@ salus/
 
 ## 🚀 Getting Started
 
-> 🚧 **The project is in development.** These steps describe the planned setup and will be finalised once the first release is ready.
+> 🚧 **The project is in development.** The scaffold below runs today -
+> backend, database, migrations, and frontend. Module business logic is
+> still being filled in incrementally (see each file's TODOs).
 
 ### Prerequisites
 
-- **Docker Desktop** 4.4x+ and **Docker Compose**
-- **Python 3.13** and **Node.js 24 LTS** (for local development without Docker)
+- **Docker Desktop** 4.4x+ (just for the local PostgreSQL container)
+- **Python 3.13** and **Node.js 24 LTS**
 - **Git**
-- Free API keys: **openFDA**, **Groq**, **Gemini** (backup)
 
 ### 1. Clone
 
@@ -696,54 +714,55 @@ git clone https://github.com/<your-org>/salus.git
 cd salus
 ```
 
-### 2. Configure environment
+### 2. Start PostgreSQL
 
-```bash
-cp .env.example .env
+```powershell
+docker compose up -d db
 ```
 
-```env
-# Database
-DATABASE_URL=postgresql+psycopg://salus:salus@db:5432/salus
+### 3. Backend setup
 
-# Auth
-JWT_SECRET=change-me
-ACCESS_TOKEN_MINUTES=15
-REFRESH_TOKEN_DAYS=7
-
-# AI & external services
-GROQ_API_KEY=
-GEMINI_API_KEY=
-OPENFDA_API_KEY=
-RXNAV_URL=http://rxnav:4000
-
-# Alerting
-SEPSIS_ALERT_THRESHOLD=0.75
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements/base.txt -r requirements/dev.txt
+copy .env.example .env   # then edit DATABASE_URL / JWT_SECRET / API keys as needed
+alembic upgrade head
+uvicorn app.main:app --reload
 ```
 
-### 3. Run everything
+| Service | URL |
+|---|---|
+| Backend API docs | http://localhost:8000/docs |
+| Health check | http://localhost:8000/health |
 
-```bash
-docker compose up --build
+`requirements/ai.txt` (PyTorch, LangGraph, ChromaDB, ...) is heavier and
+only needed once Modules 2/3/5/6 stop being stubs:
+`pip install -r requirements/ai.txt`.
+
+### 4. Frontend setup
+
+```powershell
+cd frontend
+copy .env.example .env
+npm install
+npm run dev
 ```
 
 | Service | URL |
 |---|---|
 | Frontend | http://localhost:5173 |
-| Backend API docs | http://localhost:8000/docs |
-| RxNav-in-a-Box | http://localhost:4000 |
 
-### 4. Start the demo generator
-
-```bash
-# Replays an 8-hour patient decline in about 2 minutes
-docker compose exec backend python -m app.generator --patients 8 --speed 240
-```
+The home page (`/`) calls the backend's `/health` endpoint and shows
+"Backend: ok" once both are running.
 
 ### 5. Run tests
 
-```bash
-docker compose exec backend pytest
+```powershell
+cd backend
+pytest
+ruff check .
 ```
 
 ---

@@ -1,0 +1,9 @@
+torch
+scikit-learn
+numpy
+pandas
+matplotlib
+opencv-python-headless
+pytesseract
+ultralytics
+jupyter

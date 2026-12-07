@@ -3,4 +3,3 @@
 Belongs to: Module 7 Patient Portal.
 """
 
-from pydantic import BaseModel

@@ -3,4 +3,3 @@
 Belongs to: Module 2 Sepsis Prediction.
 """
 
-from pydantic import BaseModel

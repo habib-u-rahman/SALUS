@@ -3,4 +3,3 @@
 Belongs to: Module 1 Data Intake.
 """
 
-from pydantic import BaseModel

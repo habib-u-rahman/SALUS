@@ -1,3 +1,7 @@
+# Local dev stack: Postgres is active; the backend service is commented out
+# (run it directly with uvicorn during development instead).
+# Belongs to: shared infrastructure, used by every module.
+
 services:
   db:
     image: postgres:18

@@ -1,3 +1,9 @@
+# Dependencies for offline training/evaluation notebooks and scripts under
+# ml/ (separate from backend/requirements/ai.txt, which is what the
+# running API actually imports at inference time).
+# Belongs to: Module 2 Sepsis Prediction, Module 3 Prescription & Medicine
+# Recognition (training side).
+
 torch
 scikit-learn
 numpy

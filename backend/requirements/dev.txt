@@ -1,3 +1,6 @@
+# Test and lint tooling only - not installed in production.
+# Belongs to: shared infrastructure (backend/requirements).
+
 pytest~=9.2.0
 pytest-cov~=7.1.0
 ruff~=0.17.6

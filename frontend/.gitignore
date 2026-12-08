@@ -1,3 +1,6 @@
+# Vite-generated ignore rules for the frontend package (logs, build output,
+# editor files). Belongs to: shared infrastructure (frontend).
+
 # Logs
 logs
 *.log

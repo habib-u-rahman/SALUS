@@ -1,2 +1,6 @@
+# Entry point `pip install -r requirements.txt` resolves to: aggregates
+# base + ai requirement sets (dev.txt is installed separately for tests/lint).
+# Belongs to: shared infrastructure (backend/requirements).
+
 -r requirements/base.txt
 -r requirements/ai.txt

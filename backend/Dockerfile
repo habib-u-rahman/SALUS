@@ -1,3 +1,7 @@
+# Container image for the backend API: installs Tesseract (for prescription
+# OCR) and the Python dependencies, then runs uvicorn.
+# Belongs to: shared infrastructure (backend deployment).
+
 FROM python:3.13-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

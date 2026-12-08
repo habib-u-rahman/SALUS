@@ -1,3 +1,6 @@
+# Ruff lint/format and pytest configuration for the backend.
+# Belongs to: shared infrastructure, used by every module.
+
 [tool.ruff]
 line-length = 100
 target-version = "py313"

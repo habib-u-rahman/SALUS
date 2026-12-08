@@ -1,3 +1,9 @@
+# ML/CV/agent dependencies for Modules 2, 3, 5, and 6 (sepsis model,
+# prescription OCR, LangGraph agents, RAG assistant).
+# Belongs to: Module 2 Sepsis Prediction, Module 3 Prescription & Medicine
+# Recognition, Module 5 Multi-Agent Workflow, Module 6 Plain-Language
+# Reports & Assistant.
+
 torch
 scikit-learn
 opencv-python-headless

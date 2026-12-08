@@ -1,3 +1,7 @@
+# Core web/DB/auth dependencies needed to run the FastAPI app itself.
+# Belongs to: shared infrastructure (backend/requirements), split out from
+# ai.txt and dev.txt so a production install doesn't need ML/test packages.
+
 fastapi~=0.162.0
 uvicorn[standard]~=0.54.0
 pydantic~=2.14.1

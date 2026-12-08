@@ -1,3 +1,7 @@
+# Files/directories git should never track for this repo: virtualenvs,
+# caches, secrets, local model/data artifacts, and build output.
+# Belongs to: shared infrastructure.
+
 backend/.venv/
 backend/__pycache__/
 **/__pycache__/

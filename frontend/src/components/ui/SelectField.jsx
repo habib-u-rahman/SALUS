@@ -1,4 +1,5 @@
-// Labelled dropdown that looks like TextField. `options` is a list of strings.
+// Labelled dropdown that looks like TextField. `options` is a list of strings,
+// or a list of {value, label} for when the label shown isn't the value sent.
 // Belongs to: Module 9 Login & Role-Based Access (frontend side).
 
 import { useId } from 'react'
@@ -22,11 +23,15 @@ export default function SelectField({ label, error, options, placeholder, classN
           <option value="" disabled>
             {placeholder}
           </option>
-          {options.map((o) => (
-            <option key={o} value={o} className="text-ink">
-              {o}
-            </option>
-          ))}
+          {options.map((o) => {
+            const value = typeof o === 'string' ? o : o.value
+            const label = typeof o === 'string' ? o : o.label
+            return (
+              <option key={value} value={value} className="text-ink">
+                {label}
+              </option>
+            )
+          })}
         </select>
         <svg
           className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted"

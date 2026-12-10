@@ -33,7 +33,7 @@ export default function ResetPassword() {
 
     setLoading(true)
     try {
-      await resetPassword({ token, password: form.password })
+      await resetPassword({ token, newPassword: form.password, confirmNewPassword: form.confirm })
       navigate('/sign-in', { state: { passwordReset: true } })
     } catch (err) {
       setFormError(errorMessage(err))

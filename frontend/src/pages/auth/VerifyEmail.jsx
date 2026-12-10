@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import FormError from '../../components/auth/FormError.jsx'
 import Button from '../../components/ui/Button.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { errorMessage, resendCode, verifyEmail } from '../../services/authApi.js'
 
 const LENGTH = 6
@@ -18,6 +19,7 @@ function mmss(seconds) {
 export default function VerifyEmail() {
   const { state } = useLocation()
   const navigate = useNavigate()
+  const { completeSession } = useAuth()
   const email = state?.email
   const role = state?.role
 
@@ -76,11 +78,14 @@ export default function VerifyEmail() {
     setError('')
     setLoading(true)
     try {
-      await verifyEmail({ email, code })
-      // Doctors and nurses wait for admin approval; patients can sign in now.
-      navigate(role === 'doctor' || role === 'nurse' ? '/under-review' : '/sign-in', {
-        state: { email, role, verified: true },
-      })
+      const data = await verifyEmail({ email, code })
+      // Patients are auto-signed-in on verification (tokens come back); staff
+      // move to pending_approval instead and must sign in once approved.
+      if (data.access_token) {
+        navigate(completeSession(data), { replace: true, state: { email, role } })
+      } else {
+        navigate('/under-review', { state: { email, role } })
+      }
     } catch (err) {
       setError(errorMessage(err))
       setDigits(Array(LENGTH).fill(''))

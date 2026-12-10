@@ -3,14 +3,14 @@
 // account stays "pending approval" until an admin approves it.
 // Belongs to: Module 9 Login & Role-Based Access.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import FormError from '../../components/auth/FormError.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Checkbox from '../../components/ui/Checkbox.jsx'
 import SelectField from '../../components/ui/SelectField.jsx'
 import TextField from '../../components/ui/TextField.jsx'
-import { errorMessage, register } from '../../services/authApi.js'
+import { errorFields, errorMessage, getAuthOptions, register } from '../../services/authApi.js'
 import { passwordError } from '../../utils/password.js'
 
 const ROLES = [
@@ -19,34 +19,44 @@ const ROLES = [
   { value: 'nurse', label: 'Nurse' },
 ]
 
-// Licence field differs by role. Placeholder formats are assumptions: confirm
-// with the backend licence check (Module 9 services/licence_check.py).
+// Licence field differs by role - must match backend/.../schemas/validators.py.
 const LICENCE = {
-  doctor: { label: 'PMDC number', placeholder: 'e.g. 12345-P', pattern: /^\d{3,7}-?[A-Za-z]$/ },
-  nurse: { label: 'PNC number', placeholder: 'e.g. 12345', pattern: /^[A-Za-z0-9-]{4,15}$/ },
+  doctor: { label: 'PMDC number', placeholder: 'e.g. 12345-P', pattern: /^\d{3,6}-[A-Za-z]{1,2}$/ },
+  nurse: { label: 'Staff ID', placeholder: 'e.g. N-2290', pattern: /^[A-Za-z]{1,3}-\d{3,6}$/ },
 }
 
-const DEPARTMENTS = [
-  'Emergency',
-  'Intensive Care (ICU)',
-  'Internal Medicine',
-  'Cardiology',
-  'Pulmonology',
-  'Nephrology',
-  'Surgery',
-  'Paediatrics',
-  'Other',
-]
+const GENDER_LABELS = {
+  male: 'Male',
+  female: 'Female',
+  other: 'Other',
+  prefer_not_to_say: 'Prefer not to say',
+}
+
+// Backend field name -> this form's field name, for mapping validation errors back.
+const FIELD_MAP = {
+  mobile_number: 'mobile',
+  confirm_password: 'confirm',
+  pmdc_number: 'licence',
+  staff_id: 'licence',
+  department_id: 'department',
+  ward_id: 'department',
+  date_of_birth: 'dateOfBirth',
+  accepted_disclaimer: 'agree',
+  accepted_terms: 'agree',
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 // Pakistani mobile: 03XXXXXXXXX or +923XXXXXXXXX (spaces and dashes allowed).
 const MOBILE_RE = /^(\+92|0)3\d{9}$/
+const TODAY = new Date().toISOString().slice(0, 10)
 
 const EMPTY = {
   role: 'patient',
   fullName: '',
   email: '',
   mobile: '',
+  dateOfBirth: '',
+  gender: '',
   licence: '',
   department: '',
   password: '',
@@ -60,8 +70,20 @@ export default function Register() {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [options, setOptions] = useState({ genders: [], departments: [], wards: [] })
+
+  useEffect(() => {
+    getAuthOptions()
+      .then(setOptions)
+      .catch(() => {})
+  }, [])
 
   const isStaff = form.role !== 'patient'
+  const departmentChoices = form.role === 'doctor' ? options.departments : options.wards
+  const genderChoices = (options.genders.length ? options.genders : Object.keys(GENDER_LABELS)).map((g) => ({
+    value: g,
+    label: GENDER_LABELS[g] ?? g,
+  }))
 
   const set = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
@@ -75,13 +97,35 @@ export default function Register() {
       if (!LICENCE[form.role].pattern.test(form.licence.trim())) {
         e.licence = `Enter a valid ${LICENCE[form.role].label}.`
       }
-      if (!form.department) e.department = 'Select your department.'
+      if (!form.department) e.department = `Select your ${form.role === 'doctor' ? 'department' : 'ward'}.`
+    } else {
+      if (!form.dateOfBirth) e.dateOfBirth = 'Enter your date of birth.'
+      if (!form.gender) e.gender = 'Select your gender.'
     }
     const pw = passwordError(form.password)
     if (pw) e.password = pw
     if (form.confirm !== form.password) e.confirm = 'Passwords do not match.'
-    if (!form.agree) e.agree = 'You must accept the Terms and Privacy Policy.'
+    if (!form.agree) e.agree = isStaff ? 'You must agree to the Terms and Privacy Policy.' : 'You must confirm you understand this.'
     return e
+  }
+
+  function buildPayload() {
+    const base = {
+      role: form.role,
+      full_name: form.fullName.trim(),
+      email: form.email.trim().toLowerCase(),
+      mobile_number: form.mobile.replace(/[\s-]/g, ''),
+      password: form.password,
+      confirm_password: form.confirm,
+    }
+    if (form.role === 'patient') {
+      return { ...base, date_of_birth: form.dateOfBirth, gender: form.gender, accepted_disclaimer: form.agree }
+    }
+    const licence = form.licence.trim().toUpperCase()
+    if (form.role === 'doctor') {
+      return { ...base, pmdc_number: licence, department_id: form.department, accepted_terms: form.agree }
+    }
+    return { ...base, staff_id: licence, ward_id: form.department, accepted_terms: form.agree }
   }
 
   async function onSubmit(ev) {
@@ -93,17 +137,18 @@ export default function Register() {
 
     setLoading(true)
     try {
-      const email = form.email.trim().toLowerCase()
-      await register({
-        full_name: form.fullName.trim(),
-        email,
-        mobile: form.mobile.replace(/[\s-]/g, ''),
-        password: form.password,
-        role: form.role,
-        ...(isStaff && { licence_number: form.licence.trim(), department: form.department }),
-      })
-      navigate('/verify-email', { state: { email, role: form.role } })
+      const payload = buildPayload()
+      await register(payload)
+      navigate('/verify-email', { state: { email: payload.email, role: form.role } })
     } catch (err) {
+      const backendFields = errorFields(err)
+      if (Object.keys(backendFields).length) {
+        const mapped = {}
+        for (const [field, message] of Object.entries(backendFields)) {
+          mapped[FIELD_MAP[field] ?? field] = message
+        }
+        setErrors((prev) => ({ ...prev, ...mapped }))
+      }
       setFormError(errorMessage(err))
     } finally {
       setLoading(false)
@@ -171,7 +216,7 @@ export default function Register() {
           error={errors.mobile}
         />
 
-        {isStaff && (
+        {isStaff ? (
           <>
             <TextField
               label={LICENCE[form.role].label}
@@ -181,12 +226,32 @@ export default function Register() {
               error={errors.licence}
             />
             <SelectField
-              label="Department"
-              placeholder="Select department"
-              options={DEPARTMENTS}
+              label={form.role === 'doctor' ? 'Department' : 'Ward'}
+              placeholder={`Select ${form.role === 'doctor' ? 'department' : 'ward'}`}
+              options={departmentChoices.map((d) => ({ value: d.id, label: d.name }))}
               value={form.department}
               onChange={set('department')}
               error={errors.department}
+              required
+            />
+          </>
+        ) : (
+          <>
+            <TextField
+              label="Date of birth"
+              type="date"
+              max={TODAY}
+              value={form.dateOfBirth}
+              onChange={set('dateOfBirth')}
+              error={errors.dateOfBirth}
+            />
+            <SelectField
+              label="Gender"
+              placeholder="Select gender"
+              options={genderChoices}
+              value={form.gender}
+              onChange={set('gender')}
+              error={errors.gender}
               required
             />
           </>
@@ -213,8 +278,11 @@ export default function Register() {
       </div>
 
       <Checkbox checked={form.agree} onChange={set('agree')} error={errors.agree}>
-        I agree to the Terms and Privacy Policy.
-        {isStaff && ' My account will be active after admin approval.'}
+        {isStaff ? (
+          'I agree to the Terms and Privacy Policy. My account will be active after admin approval.'
+        ) : (
+          'I understand SALUS gives guidance only and is not a substitute for professional medical advice.'
+        )}
       </Checkbox>
 
       <FormError>{formError}</FormError>

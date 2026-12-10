@@ -27,10 +27,18 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => loadSession()?.user ?? null)
 
   async function login(email, password, remember = false) {
-    const data = await authApi.login({ email, password })
+    const data = await authApi.login({ email, password, rememberMe: remember })
     saveSession(data, remember)
     setUser(data.user)
     return data.user
+  }
+
+  // Store a session issued outside the login form (e.g. auto-sign-in right
+  // after email verification), then return where that user should land.
+  function completeSession(data, remember = false) {
+    saveSession(data, remember)
+    setUser(data.user)
+    return destinationFor(data.user)
   }
 
   function logout() {
@@ -42,7 +50,7 @@ export function AuthProvider({ children }) {
   }
 
   // TODO: on app start, call GET /users/me to refresh the user from the server.
-  const value = { user, setUser, login, logout }
+  const value = { user, setUser, login, logout, completeSession }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -9,7 +9,7 @@ import Button from '../../components/ui/Button.jsx'
 import Checkbox from '../../components/ui/Checkbox.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { destinationFor, useAuth } from '../../context/AuthContext.jsx'
-import { errorMessage } from '../../services/authApi.js'
+import { errorCode, errorMessage } from '../../services/authApi.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -48,6 +48,11 @@ export default function SignIn() {
       const to = user.status === 'active' && from?.startsWith(homeArea) ? from : destinationFor(user)
       navigate(to, { replace: true, state: { email: user.email, role: user.role } })
     } catch (err) {
+      // The backend already emailed a fresh code for this case - let them enter it.
+      if (errorCode(err) === 'email_not_verified') {
+        navigate('/verify-email', { state: { email: form.email.trim() } })
+        return
+      }
       setFormError(errorMessage(err))
     } finally {
       setLoading(false)

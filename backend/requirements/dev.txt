@@ -4,3 +4,8 @@
 pytest~=9.2.0
 pytest-cov~=7.1.0
 ruff~=0.17.6
+
+# scripts/docs/build_module09_report.py only - generates the Word report
+# and its diagrams, never imported by the running app.
+python-docx~=1.2.0
+matplotlib~=3.10.0

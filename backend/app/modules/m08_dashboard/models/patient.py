@@ -1,8 +1,9 @@
-"""Patients, beds, and wards.
+"""Patients and beds.
 
 Doctor/nurse-to-patient assignments live in their own file,
-models/assignment.py, so this file stays focused on the patient record
-and the physical ward/bed layout.
+models/assignment.py. Ward now lives in models/ward.py (built early as a
+real table, for Module 9 staff registration/approval) - this file stays
+focused on the patient record and beds.
 
 Belongs to: Module 8 Doctor & Nurse Dashboard.
 """
@@ -20,15 +21,6 @@ class Patient:
     - bed_id: Mapped[int | None] foreign key -> Bed
     - admitted_at: Mapped[datetime | None]
     - is_simulated: Mapped[bool] default True (demo generator patients)
-    """
-
-
-class Ward:
-    """TODO: SQLAlchemy model (inherit app.db.base.Base + TimestampMixin).
-
-    Planned columns:
-    - id: Mapped[int] primary key
-    - name: Mapped[str]
     """
 
 

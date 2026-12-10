@@ -13,6 +13,7 @@ frontend/.env
 
 .pytest_cache/
 .ruff_cache/
+.coverage
 
 backend/models_store/*
 !backend/models_store/.gitkeep

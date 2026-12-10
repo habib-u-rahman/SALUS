@@ -1,11 +1,102 @@
-"""Sends verification codes and password-reset emails via SMTP; in
+"""Sends verification codes and account-status emails via SMTP; in
 development (no SMTP_HOST configured) it just logs the message to the
 console instead, so the demo doesn't need a real mail server.
 
 Belongs to: Module 9 Login & Role-Based Access.
 """
 
+import logging
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
 
-def send_email_code(to_email: str, code: str, purpose: str) -> None:
-    """TODO: send via SMTP using settings.SMTP_*; print(code) when
-    settings.SMTP_HOST is empty (dev mode)."""
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+_TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
+
+
+def _render(template_name: str, **context: str) -> str:
+    body = (_TEMPLATES_DIR / template_name).read_text(encoding="utf-8")
+    for key, value in context.items():
+        body = body.replace(f"{{{{{key}}}}}", str(value))
+    shell = (_TEMPLATES_DIR / "base.html").read_text(encoding="utf-8")
+    return shell.replace("{{BODY}}", body)
+
+
+def send_email(to_email: str, subject: str, html: str, text: str | None = None) -> None:
+    """Send via SMTP using settings.SMTP_*; log to the console instead when
+    settings.SMTP_HOST is empty (dev mode), so the demo works without a
+    real mail server."""
+    if not settings.SMTP_HOST:
+        logger.info(
+            "\n========== DEV EMAIL (no SMTP_HOST configured) ==========\n"
+            "To: %s\nSubject: %s\n%s\n"
+            "===========================================================",
+            to_email,
+            subject,
+            text or html,
+        )
+        return
+
+    message = MIMEMultipart("alternative")
+    message["Subject"] = subject
+    message["From"] = settings.SMTP_FROM
+    message["To"] = to_email
+    if text:
+        message.attach(MIMEText(text, "plain"))
+    message.attach(MIMEText(html, "html"))
+
+    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as server:
+        server.starttls()
+        if settings.SMTP_USER:
+            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+        server.sendmail(settings.SMTP_FROM, [to_email], message.as_string())
+
+
+def send_verification_code_email(to_email: str, full_name: str, code: str) -> None:
+    html = _render(
+        "verify_code.html",
+        FULL_NAME=full_name,
+        CODE=code,
+        MINUTES=settings.EMAIL_CODE_MINUTES,
+    )
+    send_email(to_email, "Your SALUS verification code", html, text=f"Your code: {code}")
+
+
+def send_account_under_review_email(to_email: str, full_name: str, licence_label: str) -> None:
+    html = _render("account_under_review.html", FULL_NAME=full_name, LICENCE_LABEL=licence_label)
+    send_email(to_email, "Your SALUS account is under review", html)
+
+
+def send_approved_email(to_email: str, full_name: str, role: str, ward_name: str | None) -> None:
+    ward_suffix = f" ({ward_name})" if ward_name else ""
+    html = _render("approved.html", FULL_NAME=full_name, ROLE=role.capitalize(), WARD_SUFFIX=ward_suffix)
+    send_email(to_email, "Your SALUS account is approved", html)
+
+
+def send_rejected_email(to_email: str, full_name: str, reason: str) -> None:
+    html = _render("rejected.html", FULL_NAME=full_name, REASON=reason)
+    send_email(to_email, "Your SALUS account request", html)
+
+
+def send_needs_info_email(to_email: str, full_name: str, message: str) -> None:
+    html = _render("needs_info.html", FULL_NAME=full_name, MESSAGE=message)
+    send_email(to_email, "SALUS needs more information", html)
+
+
+def send_reset_link_email(to_email: str, full_name: str, reset_url: str) -> None:
+    html = _render(
+        "reset_link.html",
+        FULL_NAME=full_name,
+        RESET_URL=reset_url,
+        MINUTES=30,
+    )
+    send_email(to_email, "Reset your SALUS password", html)
+
+
+def send_password_changed_email(to_email: str, full_name: str) -> None:
+    html = _render("password_changed.html", FULL_NAME=full_name)
+    send_email(to_email, "Your SALUS password was changed", html)

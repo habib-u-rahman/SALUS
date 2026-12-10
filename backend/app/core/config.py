@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+psycopg://salus:salus@localhost:5432/salus"
     TEST_DATABASE_URL: str = "postgresql+psycopg://salus:salus@localhost:5432/salus_test"
 
+    ADMIN_EMAIL: str = "admin@salus-hospital.pk"
+    ADMIN_PASSWORD: str = ""
+    DEMO_PASSWORD: str = ""
+
     JWT_SECRET: str = "change-me"
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_MINUTES: int = 15
@@ -45,6 +49,17 @@ class Settings(BaseSettings):
     RXNAV_URL: str = "http://localhost:4000"
 
     SEPSIS_ALERT_THRESHOLD: float = 0.75
+
+    # Module 9 login/registration limits (Part E "keep the limits in
+    # settings" rather than hard-coding them in routes).
+    LOGIN_MAX_FAILED_ATTEMPTS: int = 5
+    LOGIN_LOCKOUT_MINUTES: int = 15
+    EMAIL_CODE_MAX_ATTEMPTS: int = 5
+    RESEND_CODE_COOLDOWN_SECONDS: int = 60
+    RESEND_CODE_MAX_PER_HOUR: int = 5
+    FORGOT_PASSWORD_MAX_PER_HOUR: int = 3
+    PASSWORD_RESET_TOKEN_MINUTES: int = 30
+    REFRESH_TOKEN_REMEMBER_ME_DAYS: int = 30
 
     MODELS_DIR: str = "models_store"
     UPLOADS_DIR: str = "uploads"

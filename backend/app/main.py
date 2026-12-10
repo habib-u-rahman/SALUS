@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.core.config import settings
+from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging
 from app.db.session import SessionLocal
 from app.modules.m01_data_intake.routes.observations import router as observations_router
@@ -50,6 +51,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="SALUS API", lifespan=lifespan)
+
+register_error_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

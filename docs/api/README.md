@@ -15,7 +15,7 @@ stubs - an empty/placeholder endpoint doc is more misleading than no doc.
 | `m06-assistant-rag.md` | Module 6 Plain-Language Reports & Assistant |
 | `m07-patient-portal.md` | Module 7 Patient Portal |
 | `m08-dashboard.md` | Module 8 Doctor & Nurse Dashboard |
-| `m09-auth-rbac.md` | Module 9 Login & Role-Based Access |
+| `module09_auth.md` | Module 9 Login & Role-Based Access (+ Module 10 account approval) |
 | `m10-admin.md` | Module 10 Admin Panel |
 
 Until a module has real endpoints, its interactive docs are still always

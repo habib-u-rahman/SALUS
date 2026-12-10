@@ -13,6 +13,8 @@
 //                            licence_number?, department?} -> {email, status}
 //   POST /auth/verify-email {email, code}      -> {status}   (status: see below)
 //   POST /auth/resend-code  {email}            -> 204
+//   POST /auth/refresh      {refresh_token}    -> {access_token, refresh_token?}   (used by api.js on 401)
+//   POST /auth/logout       {refresh_token}    -> 204   (revokes the refresh token)
 //   user = {id, email, full_name, role, status}
 //   role   = patient | doctor | nurse | admin
 //   status = pending_verification | pending_approval | active | suspended
@@ -105,4 +107,11 @@ export async function resetPassword({ token, password }) {
     return
   }
   await api.post('/auth/reset-password', { token, password })
+}
+
+// Logout: tell the backend to revoke the refresh token. Best effort only:
+// the user is signed out locally even if this call fails.
+export async function logout({ refresh_token }) {
+  if (MOCK || !refresh_token) return
+  await api.post('/auth/logout', { refresh_token })
 }

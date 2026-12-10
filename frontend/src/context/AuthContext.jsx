@@ -34,8 +34,11 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    const session = loadSession()
     clearSession()
     setUser(null)
+    // Revoke the refresh token on the server, but never block or fail the sign-out.
+    if (session?.refresh_token) authApi.logout(session).catch(() => {})
   }
 
   // TODO: on app start, call GET /users/me to refresh the user from the server.

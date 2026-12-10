@@ -42,8 +42,11 @@ export default function SignIn() {
     setLoading(true)
     try {
       const user = await login(form.email.trim(), form.password, form.remember)
-      const to = destinationFor(user)
-      navigate(to, { state: { email: user.email, role: user.role } })
+      // Return to the page they were sent away from, but only inside their own area.
+      const from = state?.from?.pathname
+      const homeArea = `/${user.role}/`
+      const to = user.status === 'active' && from?.startsWith(homeArea) ? from : destinationFor(user)
+      navigate(to, { replace: true, state: { email: user.email, role: user.role } })
     } catch (err) {
       setFormError(errorMessage(err))
     } finally {

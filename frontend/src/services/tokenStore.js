@@ -35,3 +35,19 @@ export function clearSession() {
     /* ignore */
   }
 }
+
+// Merge new values (e.g. a refreshed access token) into the saved session,
+// in whichever storage currently holds it, so "remember me" is respected.
+export function updateSession(patch) {
+  for (const storage of [localStorage, sessionStorage]) {
+    const current = read(storage)
+    if (current) {
+      try {
+        storage.setItem(KEY, JSON.stringify({ ...current, ...patch }))
+      } catch {
+        /* ignore */
+      }
+      return
+    }
+  }
+}

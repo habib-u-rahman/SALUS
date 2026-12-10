@@ -1,7 +1,6 @@
 // Role-based route table: maps each role to the pages it can reach.
 // Belongs to: Module 9 Login & Role-Based Access (frontend side).
-// TODO: wrap role routes in a <RequireRole role="..."> guard once
-// AuthContext actually knows the logged-in user's role.
+// The role guards themselves are applied in App.jsx (see routes/guards.jsx).
 
 import AgentMonitor from '../pages/admin/AgentMonitor.jsx'
 import AdminOverview from '../pages/admin/AdminOverview.jsx'

@@ -1,19 +1,45 @@
-// Holds the logged-in user, role, and access/refresh tokens; exposes
-// login/logout to the rest of the app.
+// Holds the logged-in user and tokens; exposes login/logout to the app.
 // Belongs to: Module 9 Login & Role-Based Access (frontend side).
 
 import { createContext, useContext, useState } from 'react'
+import * as authApi from '../services/authApi.js'
+import { clearSession, loadSession, saveSession } from '../services/tokenStore.js'
 
 const AuthContext = createContext(null)
 
+// Where each role lands after signing in.
+export const ROLE_HOME = {
+  patient: '/patient/home',
+  nurse: '/nurse/station',
+  doctor: '/doctor/dashboard',
+  admin: '/admin/overview',
+}
+
+// Where a user should go right after authenticating, based on account status.
+export function destinationFor(user) {
+  if (user.status === 'pending_verification') return '/verify-email'
+  if (user.status === 'pending_approval') return '/under-review'
+  return ROLE_HOME[user.role] ?? '/'
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
+  // Restore a saved session (if any) on first render.
+  const [user, setUser] = useState(() => loadSession()?.user ?? null)
 
-  // TODO: login(email, password) -> calls POST /auth/login, stores tokens.
-  // TODO: logout() -> clears tokens, resets user to null.
-  // TODO: load persisted token from storage on mount and fetch /users/me.
+  async function login(email, password, remember = false) {
+    const data = await authApi.login({ email, password })
+    saveSession(data, remember)
+    setUser(data.user)
+    return data.user
+  }
 
-  const value = { user, setUser }
+  function logout() {
+    clearSession()
+    setUser(null)
+  }
+
+  // TODO: on app start, call GET /users/me to refresh the user from the server.
+  const value = { user, setUser, login, logout }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

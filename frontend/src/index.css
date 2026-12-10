@@ -1,1 +1,27 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+/* SALUS design tokens (from the Figma auth screens). */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-brand-50: #eaf0fb;
+  --color-brand-100: #d6e2f7;
+  --color-brand-500: #2f6fca;
+  --color-brand-600: #1f5fbf;
+  --color-brand-700: #1a4fa3;
+  --color-brand-800: #153f85;
+  --color-brand-900: #102f63;
+
+  --color-ink: #0f1b3d;
+  --color-muted: #5b6577;
+  --color-line: #d3d9e4;
+  --color-danger: #c0392b;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+}

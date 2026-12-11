@@ -7,7 +7,7 @@ stubs - an empty/placeholder endpoint doc is more misleading than no doc.
 
 | File | Module |
 |---|---|
-| `m01-data-intake.md` | Module 1 Data Intake |
+| `module01_data_intake.md` | Module 1 Data Intake (+ Module 8 patients/beds slice) |
 | `m02-sepsis-prediction.md` | Module 2 Sepsis Prediction |
 | `m03-prescription-recognition.md` | Module 3 Prescription & Medicine Recognition |
 | `m04-riskbridge.md` | Module 4 RiskBridge |

@@ -11,7 +11,6 @@ commented out because those model classes are still placeholder stubs
 that do not inherit from Base, so importing them adds nothing yet.
 """
 
-# from app.modules.m01_data_intake.models.observation import Observation
 # from app.modules.m02_sepsis_prediction.models.prediction import Prediction
 # from app.modules.m03_prescription_recognition.models.prescription import Prescription
 # from app.modules.m04_riskbridge.models.medication import Medication, MedicationSafetyRating
@@ -23,10 +22,13 @@ that do not inherit from Base, so importing them adds nothing yet.
 # from app.modules.m07_patient_portal.models.reminder import Reminder, ReminderLog
 # from app.modules.m07_patient_portal.models.dose_log import DoseLog
 # from app.modules.m08_dashboard.models.alert import Alert
-# from app.modules.m08_dashboard.models.patient import Patient, Bed
 # from app.modules.m08_dashboard.models.assignment import Assignment
 # from app.modules.m08_dashboard.models.resource import Resource, ResourceReservation
 # from app.modules.m08_dashboard.models.task import Task
+from app.modules.m01_data_intake.models.generator_run import GeneratorRun
+from app.modules.m01_data_intake.models.observation import Observation
+from app.modules.m01_data_intake.models.patient_allergy import PatientAllergy
+from app.modules.m08_dashboard.models.patient import Bed, Patient
 from app.modules.m08_dashboard.models.ward import Ward
 from app.modules.m09_auth_rbac.models.email_code import EmailCode
 from app.modules.m09_auth_rbac.models.password_reset_token import PasswordResetToken
@@ -39,6 +41,8 @@ from app.modules.m10_admin.models.setting import Setting
 
 __all__ = [
     "Ward",
+    "Bed",
+    "Patient",
     "User",
     "PatientProfile",
     "StaffProfile",
@@ -47,4 +51,7 @@ __all__ = [
     "RefreshToken",
     "AuditLog",
     "Setting",
+    "Observation",
+    "PatientAllergy",
+    "GeneratorRun",
 ]

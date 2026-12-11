@@ -16,6 +16,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 
 from app.api.deps import get_db
+from app.core import events
 from app.core.config import settings
 from app.main import app
 from app.modules.m08_dashboard.models.ward import Ward, WardKind
@@ -29,6 +30,13 @@ def _reset_rate_limits():
     rate_limit.reset_all()
     yield
     rate_limit.reset_all()
+
+
+@pytest.fixture(autouse=True)
+def _reset_events():
+    events.reset_all()
+    yield
+    events.reset_all()
 
 
 @pytest.fixture

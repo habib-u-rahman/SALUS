@@ -6,12 +6,15 @@ routes.
 Belongs to: Module 9 Login & Role-Based Access.
 """
 
+import uuid
 from collections.abc import Callable
 
 from fastapi import Depends
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_active_user
 from app.core.errors import AppError
+from app.db.session import get_db
 from app.modules.m09_auth_rbac.models.enums import UserRole
 from app.modules.m09_auth_rbac.models.user import User
 
@@ -65,6 +68,49 @@ def require_role(*allowed_roles: UserRole | str) -> Callable:
         return current_user
 
     return _dependency
+
+
+def require_patient_access(
+    patient_id: uuid.UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """FastAPI dependency (binds to a path parameter literally named
+    `patient_id`) that loads and returns the Patient, or raises before any
+    route body runs: doctor/nurse -> patients in their own ward
+    (staff_profiles.ward_id) or where they are the attending doctor;
+    patient -> only the patient record linked to their own user account;
+    admin -> never (clinical data is out of scope for that role). Module 8
+    will extend this with explicit nurse/doctor assignments later - this
+    is the one place that changes.
+
+    Imports Patient from m08_dashboard locally (not at module load time)
+    to avoid a import-time cycle: m08_dashboard's Patient model only
+    type-checks against m09_auth_rbac.User, so importing Patient here is
+    one-directional and safe at call time, but importing it at the top of
+    this module would make m09 and m08 depend on each other eagerly.
+    """
+    from app.modules.m08_dashboard.models.patient import Patient
+
+    patient = db.get(Patient, patient_id)
+    if patient is None:
+        raise AppError("not_found", "Patient not found.", 404)
+
+    if current_user.role == UserRole.PATIENT:
+        if patient.user_id == current_user.id:
+            return patient
+        raise AppError("forbidden", "You do not have permission to perform this action.", 403)
+
+    if current_user.role in (UserRole.DOCTOR, UserRole.NURSE):
+        staff_profile = current_user.staff_profile
+        same_ward = staff_profile is not None and staff_profile.ward_id == patient.ward_id
+        is_attending = patient.attending_doctor_id == current_user.id
+        if same_ward or is_attending:
+            return patient
+        raise AppError("forbidden", "You do not have permission to perform this action.", 403)
+
+    # Admins manage accounts/settings, never clinical data.
+    raise AppError("forbidden", "You do not have permission to perform this action.", 403)
 
 
 def require_permission(permission: str) -> Callable:

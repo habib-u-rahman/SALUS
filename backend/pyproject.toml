@@ -19,6 +19,8 @@ ignore = ["E501"]
 extend-immutable-calls = [
     "fastapi.Depends",
     "fastapi.params.Depends",
+    "fastapi.Query",
+    "fastapi.params.Query",
     "app.modules.m09_auth_rbac.permissions.require_role",
     "app.modules.m09_auth_rbac.permissions.require_permission",
 ]

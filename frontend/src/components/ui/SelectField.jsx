@@ -8,14 +8,14 @@ export default function SelectField({ label, error, options, placeholder, classN
   const id = useId()
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink xl:text-[15px]">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-ink">
         {label}
       </label>
       <div className="relative">
         <select
           id={id}
           aria-invalid={Boolean(error)}
-          className={`h-12 w-full appearance-none rounded-xl border bg-white px-4 pr-10 text-base text-ink outline-none transition invalid:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 xl:h-14 ${
+          className={`h-10 w-full appearance-none rounded-xl border bg-white px-3.5 pr-10 text-sm text-ink outline-none transition invalid:text-slate-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/15 xl:h-11 xl:px-4 xl:text-base ${
             error ? 'border-danger' : 'border-line'
           }`}
           {...props}
@@ -43,7 +43,7 @@ export default function SelectField({ label, error, options, placeholder, classN
         </svg>
       </div>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-danger">
+        <p role="alert" className="mt-0.5 text-xs text-danger">
           {error}
         </p>
       )}

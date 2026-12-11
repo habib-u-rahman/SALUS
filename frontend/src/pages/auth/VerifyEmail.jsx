@@ -111,8 +111,8 @@ export default function VerifyEmail() {
   if (!email) {
     return (
       <div className="space-y-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Verify your email</h1>
-        <p className="text-base text-muted xl:text-lg">
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Verify your email</h1>
+        <p className="text-sm text-muted xl:text-base">
           We could not find an email to verify. Please create your account first.
         </p>
         <Link to="/register" className="inline-block font-medium text-brand-700 hover:underline">
@@ -123,10 +123,10 @@ export default function VerifyEmail() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5 xl:space-y-6">
+    <form onSubmit={onSubmit} noValidate className="space-y-4 xl:space-y-5">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Verify your email</h1>
-        <p className="mt-3 text-base text-muted xl:text-lg">
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Verify your email</h1>
+        <p className="mt-1.5 text-sm text-muted xl:text-base">
           We sent a 6-digit code to <span className="break-all">{email}</span>. Enter it below to continue.
         </p>
       </div>

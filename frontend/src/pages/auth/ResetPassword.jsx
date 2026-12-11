@@ -45,12 +45,12 @@ export default function ResetPassword() {
   // Opened without the token from the email.
   if (!token) {
     return (
-      <div className="space-y-5">
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Link not valid</h1>
-        <p className="text-base text-muted xl:text-lg">
+      <div className="space-y-4">
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Link not valid</h1>
+        <p className="text-sm text-muted xl:text-base">
           This password reset link is missing or incomplete. Please request a new one.
         </p>
-        <Link to="/forgot-password" className="block text-center text-base font-medium text-brand-700 hover:underline">
+        <Link to="/forgot-password" className="block text-center text-sm font-medium text-brand-700 hover:underline xl:text-base">
           Request a new link
         </Link>
       </div>
@@ -58,10 +58,10 @@ export default function ResetPassword() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 xl:space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-3 xl:space-y-4">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Set a new password</h1>
-        <p className="mt-3 text-base text-muted xl:text-lg">
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Set a new password</h1>
+        <p className="mt-1.5 text-sm text-muted xl:text-base">
           Your new password must be different from your previous one.
         </p>
       </div>

@@ -4,16 +4,16 @@
 export default function Checkbox({ children, error, className = '', ...props }) {
   return (
     <div className={className}>
-      <label className="flex cursor-pointer items-start gap-3 text-sm text-ink xl:text-base">
+      <label className="flex cursor-pointer items-start gap-2.5 text-xs text-ink xl:text-sm">
         <input
           type="checkbox"
-          className="mt-0.5 size-5 shrink-0 rounded border-line accent-brand-600"
+          className="mt-0.5 size-4 shrink-0 rounded border-line accent-brand-600 xl:size-5"
           {...props}
         />
         <span>{children}</span>
       </label>
       {error && (
-        <p role="alert" className="mt-1 text-sm text-danger">
+        <p role="alert" className="mt-0.5 text-xs text-danger">
           {error}
         </p>
       )}

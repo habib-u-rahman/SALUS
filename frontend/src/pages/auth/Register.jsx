@@ -156,15 +156,15 @@ export default function Register() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-3 xl:space-y-4">
+    <form onSubmit={onSubmit} noValidate className="space-y-2 xl:space-y-2.5">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Create account</h1>
-        <p className="mt-2 text-base text-muted xl:text-lg">Choose your role and fill in your details</p>
+        <h1 className="font-display text-lg font-semibold tracking-tight xl:text-xl">Create account</h1>
+        <p className="mt-0.5 text-xs text-muted">Choose your role and fill in your details</p>
       </div>
 
       <fieldset>
-        <legend className="mb-1.5 text-sm font-medium text-ink xl:text-[15px]">I am a</legend>
-        <div className="grid grid-cols-3 gap-3" role="radiogroup">
+        <legend className="mb-1 text-xs font-medium text-ink xl:text-sm">I am a</legend>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup">
           {ROLES.map(({ value, label }) => {
             const active = form.role === value
             return (
@@ -174,7 +174,7 @@ export default function Register() {
                 role="radio"
                 aria-checked={active}
                 onClick={() => setForm((f) => ({ ...f, role: value, licence: '', department: '' }))}
-                className={`h-11 rounded-xl border text-base transition xl:h-14 ${
+                className={`h-8 rounded-xl border text-sm transition xl:h-9 ${
                   active
                     ? 'border-brand-600 bg-brand-50 font-medium text-brand-800 ring-1 ring-brand-600'
                     : 'border-line bg-white text-ink hover:bg-slate-50'
@@ -196,7 +196,7 @@ export default function Register() {
         error={errors.fullName}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+      <div className="grid gap-2 sm:grid-cols-2">
         <TextField
           label="Email address"
           type="email"
@@ -290,7 +290,7 @@ export default function Register() {
         Create account
       </Button>
 
-      <p className="text-center text-sm text-muted xl:text-base">
+      <p className="text-center text-xs text-muted xl:text-sm">
         Already have an account?{' '}
         <Link to="/sign-in" className="font-medium text-brand-700 hover:underline">
           Sign in

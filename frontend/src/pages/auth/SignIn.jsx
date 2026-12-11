@@ -60,10 +60,10 @@ export default function SignIn() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 xl:space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-3 xl:space-y-4">
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Sign in</h1>
-        <p className="mt-2 text-base text-muted xl:text-lg">Enter your details to continue</p>
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Sign in</h1>
+        <p className="mt-1.5 text-sm text-muted xl:text-base">Enter your details to continue</p>
       </div>
 
       <Notice>{notice}</Notice>
@@ -86,7 +86,7 @@ export default function SignIn() {
         onChange={set('password')}
         error={errors.password}
         action={
-          <Link to="/forgot-password" className="text-sm font-medium text-brand-700 hover:underline xl:text-[15px]">
+          <Link to="/forgot-password" className="text-xs font-medium text-brand-700 hover:underline xl:text-sm">
             Forgot password?
           </Link>
         }
@@ -101,7 +101,7 @@ export default function SignIn() {
         Sign in
       </Button>
 
-      <p className="text-center text-sm text-muted xl:text-base">
+      <p className="text-center text-xs text-muted xl:text-sm">
         Don&apos;t have an account?{' '}
         <Link to="/register" className="font-medium text-brand-700 hover:underline">
           Create account

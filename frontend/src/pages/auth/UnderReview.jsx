@@ -20,14 +20,14 @@ export default function UnderReview() {
       </div>
 
       <div>
-        <h1 className="font-display text-3xl font-semibold tracking-tight xl:text-[40px]">Account under review</h1>
-        <p className="mt-3 text-base text-muted xl:text-lg">
+        <h1 className="font-display text-2xl font-semibold tracking-tight xl:text-[32px]">Account under review</h1>
+        <p className="mt-1.5 text-sm text-muted xl:text-base">
           Thank you for registering. An administrator will check your {licence ? `${licence} ` : ''}
           registration number before your account is activated. We will email you once it is approved.
         </p>
       </div>
 
-      <p className="inline-block rounded-full bg-[#fdf1d3] px-5 py-2.5 text-sm font-medium text-[#9a5b0b] xl:text-base">
+      <p className="inline-block rounded-full bg-[#fdf1d3] px-5 py-2.5 text-xs font-medium text-[#9a5b0b] xl:text-sm">
         Status: Pending administrator approval
       </p>
 

@@ -11,6 +11,7 @@ under app/modules/ rather than a shared routes package.
 import asyncio
 from contextlib import asynccontextmanager
 
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -31,7 +32,13 @@ from app.modules.m03_prescription_recognition.routes.prescriptions import (
 from app.modules.m04_riskbridge.routes.medications import router as medications_router
 from app.modules.m05_agents_workflow.routes.treatment_plans import router as treatment_plans_router
 from app.modules.m06_assistant_rag.routes.assistant import router as assistant_router
+from app.modules.m07_patient_portal.routes.family import router as family_router
+from app.modules.m07_patient_portal.routes.medicines import router as medicines_router
+from app.modules.m07_patient_portal.routes.notifications import router as notifications_router
 from app.modules.m07_patient_portal.routes.portal import router as portal_router
+from app.modules.m07_patient_portal.routes.reminders import router as reminders_router
+from app.modules.m07_patient_portal.routes.scans import router as scans_router
+from app.modules.m07_patient_portal.routes.warnings import router as portal_warnings_router
 from app.modules.m08_dashboard.routes.alerts import router as alerts_router
 from app.modules.m08_dashboard.routes.patients import router as patients_router
 from app.modules.m08_dashboard.routes.patients import wards_router
@@ -40,23 +47,26 @@ from app.modules.m09_auth_rbac.routes.auth import router as auth_router
 from app.modules.m09_auth_rbac.routes.users import router as users_router
 from app.modules.m10_admin.routes.account_requests import router as account_requests_router
 from app.modules.m10_admin.routes.admin import router as admin_router
+from app.scheduler.jobs import schedule_jobs
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: configure logging, start the scheduler, load ML models.
+    """Startup: configure logging, start the scheduler (Module 7's dose
+    reminders - see app/scheduler/jobs.py), load ML models.
     Shutdown: stop the scheduler, release resources, and cancel any demo
     generator run still in flight (see generator/runner.py) so nothing
     keeps sleeping/writing after the app itself has stopped.
 
-    TODO: once app/scheduler/jobs.py and the ML model loaders are real,
-    start/stop them here instead of leaving these as no-ops.
+    TODO: once the ML model loaders are real, start/stop them here too.
     """
     configure_logging()
     generator_runner.set_main_loop(asyncio.get_running_loop())
-    # TODO: scheduler.start() (see app/scheduler/jobs.py)
+    scheduler = AsyncIOScheduler()
+    schedule_jobs(scheduler)
+    scheduler.start()
     yield
-    # TODO: scheduler.shutdown()
+    scheduler.shutdown(wait=False)
     await generator_runner.stop_all()
 
 
@@ -90,6 +100,12 @@ for router in (
     prescriptions_router,
     assistant_router,
     portal_router,
+    medicines_router,
+    scans_router,
+    portal_warnings_router,
+    reminders_router,
+    notifications_router,
+    family_router,
     tasks_router,
 ):
     app.include_router(router, prefix=settings.API_PREFIX)

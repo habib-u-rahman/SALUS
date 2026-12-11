@@ -65,6 +65,15 @@ class Settings(BaseSettings):
     UPLOADS_DIR: str = "uploads"
     CHROMA_DIR: str = "chroma_db"
 
+    # Module 3 (minimum slice for Module 7): which Recognizer
+    # implementation get_recognizer() returns.
+    RECOGNIZER: str = "demo"
+
+    # Module 7 Patient Portal
+    MEDICINE_SCAN_MAX_MB: int = 10
+    FAMILY_INVITE_EXPIRE_DAYS: int = 7
+    PORTAL_TIMEZONE: str = "Asia/Karachi"
+
     @property
     def cors_origins_list(self) -> list[str]:
         """CORS_ORIGINS as a list, split on commas (e.g. for multiple frontends)."""

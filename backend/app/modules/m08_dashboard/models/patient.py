@@ -54,6 +54,11 @@ class PatientSex(StrEnum):
 class PatientStatus(StrEnum):
     ADMITTED = "admitted"
     DISCHARGED = "discharged"
+    # A portal-only patient with no ward/bed - created the first time a
+    # patient user opens the portal (see
+    # m08_dashboard.services.patients.get_or_create_portal_patient) or
+    # when a family member adds a dependent (Module 7).
+    OUTPATIENT = "outpatient"
 
 
 class Patient(Base, TimestampMixin):
@@ -67,8 +72,10 @@ class Patient(Base, TimestampMixin):
     )
     weight_kg: Mapped[float | None] = mapped_column(Float)
 
-    ward_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("wards.id"), nullable=False
+    # Nullable: an outpatient (portal-only patient, or a Module 7
+    # dependent) has no ward/bed at all.
+    ward_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("wards.id")
     )
     # Unique (not just indexed): Postgres allows any number of NULL rows
     # under a unique constraint, so this reads as "at most one admitted
@@ -77,6 +84,9 @@ class Patient(Base, TimestampMixin):
         PGUUID(as_uuid=True), ForeignKey("beds.id"), unique=True
     )
 
+    # For an admitted patient, when they were admitted; for an outpatient,
+    # when this record was created - either way, "since when SALUS has
+    # known about them".
     admitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     admission_reason: Mapped[str | None] = mapped_column(Text)
     attending_doctor_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -96,7 +106,7 @@ class Patient(Base, TimestampMixin):
     )
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
-    ward: Mapped["Ward"] = relationship(foreign_keys=[ward_id])
+    ward: Mapped["Ward | None"] = relationship(foreign_keys=[ward_id])
     bed: Mapped["Bed | None"] = relationship(foreign_keys=[bed_id])
     attending_doctor: Mapped["User | None"] = relationship(foreign_keys=[attending_doctor_id])
     user: Mapped["User | None"] = relationship(foreign_keys=[user_id])

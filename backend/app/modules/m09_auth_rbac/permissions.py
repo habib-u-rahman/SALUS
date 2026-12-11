@@ -113,6 +113,74 @@ def require_patient_access(
     raise AppError("forbidden", "You do not have permission to perform this action.", 403)
 
 
+def check_portal_access(db: Session, current_user: User, patient, *, write: bool = False) -> None:
+    """The actual rule behind require_portal_access, pulled out as a plain
+    function so a resource-id endpoint (a medicine/scan/warning/reminder
+    already loaded by its own id) can check access against the Patient it
+    belongs to, without needing patient_id in the URL too: a patient user
+    can always act on their own portal Patient; they can read (never
+    write) any Patient they hold an ACTIVE family_links row for; and they
+    can also write for a dependent specifically (a Patient with no
+    user_id of their own - a child added via POST /portal/family/dependents),
+    since nobody else can act for one. Doctors/nurses/admins get 403 here
+    - Module 8 is where staff see medicines clinically. Raises AppError;
+    returns nothing on success.
+    """
+    from app.modules.m07_patient_portal.models.family_link import FamilyLink, FamilyLinkStatus
+
+    if current_user.role != UserRole.PATIENT:
+        raise AppError("forbidden", "You do not have permission to perform this action.", 403)
+
+    if patient.user_id == current_user.id:
+        return
+
+    link = (
+        db.query(FamilyLink)
+        .filter(
+            FamilyLink.owner_user_id == current_user.id,
+            FamilyLink.patient_id == patient.id,
+            FamilyLink.status == FamilyLinkStatus.ACTIVE,
+        )
+        .one_or_none()
+    )
+    if link is None:
+        raise AppError("forbidden", "You do not have permission to perform this action.", 403)
+    if not write:
+        return
+    if patient.user_id is not None:
+        raise AppError(
+            "forbidden",
+            "Only they can change their own medicines - you can view them, but not edit them.",
+            403,
+        )
+
+
+def require_portal_access(write: bool = False) -> Callable:
+    """Return a FastAPI dependency (binds to a path parameter literally
+    named `patient_id`) applying check_portal_access for an endpoint
+    whose URL names the patient directly (GET /portal/patients/{patient_id}/...).
+
+    write=True is for endpoints that change a family member's medicines
+    or mark their doses; write=False (the default) is for every
+    read-only family view.
+    """
+
+    def _dependency(
+        patient_id: uuid.UUID,
+        current_user: User = Depends(get_current_active_user),
+        db: Session = Depends(get_db),
+    ):
+        from app.modules.m08_dashboard.models.patient import Patient
+
+        patient = db.get(Patient, patient_id)
+        if patient is None:
+            raise AppError("not_found", "Patient not found.", 404)
+        check_portal_access(db, current_user, patient, write=write)
+        return patient
+
+    return _dependency
+
+
 def require_permission(permission: str) -> Callable:
     """Return a FastAPI dependency that only allows roles granted `permission`."""
 

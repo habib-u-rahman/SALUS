@@ -13,7 +13,7 @@ stubs - an empty/placeholder endpoint doc is more misleading than no doc.
 | `m04-riskbridge.md` | Module 4 RiskBridge |
 | `m05-agents-workflow.md` | Module 5 Multi-Agent Workflow |
 | `m06-assistant-rag.md` | Module 6 Plain-Language Reports & Assistant |
-| `m07-patient-portal.md` | Module 7 Patient Portal |
+| `m07-patient-portal.md` | Module 7 Patient Portal (+ minimum Module 4 RiskBridge and Module 3 Prescription Recognition slices) |
 | `m08-dashboard.md` | Module 8 Doctor & Nurse Dashboard |
 | `module09_auth.md` | Module 9 Login & Role-Based Access (+ Module 10 account approval) |
 | `m10-admin.md` | Module 10 Admin Panel |

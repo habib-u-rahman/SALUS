@@ -121,6 +121,23 @@ def test_doctor_assigns_nurse_from_another_ward(client, db_session, make_user, m
     assert client.get(f"/api/v1/patients/{patient.id}", headers=auth(visiting_nurse)).status_code == 200
 
 
+def test_doctors_for_patient_includes_the_attending_doctor_outside_the_ward(db_session, make_user, make_patient,
+                                                                            db_session_ward_factory):
+    """notify_alert_raised() emails doctors_for_patient() - it must reach
+    the attending doctor even when they're not staffed in the patient's
+    current ward, the same access rule visible_patients_query already
+    grants for REST."""
+    from app.modules.m08_dashboard.services.access import doctors_for_patient
+
+    ward_doctor = make_user("doctor")
+    attending = make_user("doctor", ward_row=db_session_ward_factory())
+    patient = make_patient(doctor=attending)
+
+    ids = {d.id for d in doctors_for_patient(db_session, patient)}
+    assert ward_doctor.id in ids
+    assert attending.id in ids
+
+
 def test_patient_sees_own_record(client, make_user, make_patient, auth):
     portal_user = make_user("patient")
     patient = make_patient(user=portal_user)
@@ -155,6 +172,31 @@ def test_websocket_pushes_new_readings_to_the_ward_doctor(client, live_scoring, 
             event = ws.receive_json()
             seen.add(event["type"])
             assert event["patient_id"] == str(admitted_patient.id)
+            if "prediction.created" in seen:
+                break
+        assert {"observation.created", "prediction.created"} <= seen
+
+
+def test_websocket_pushes_to_the_attending_doctor_outside_the_ward(client, live_scoring, db_session, make_user,
+                                                                   make_patient, auth, db_session_ward_factory):
+    """A doctor stays the attending for their patient even after a ward
+    transfer - access.doctors_for_patient() already grants this for REST
+    and email; the live WebSocket feed must honour it too (see
+    websocket/auth.py and websocket/manager.py)."""
+    doctor = make_user("doctor")
+    nurse = make_user("nurse")
+    other_ward = db_session_ward_factory()
+    patient = make_patient(nurse=nurse, ward_row=other_ward, doctor=doctor)
+
+    token, _ = create_access_token(str(doctor.id), "doctor")
+    with client.websocket_connect(f"/ws/dashboard?token={token}") as ws:
+        assert ws.receive_json()["type"] == "connected"
+        client.post(f"/api/v1/patients/{patient.id}/readings", headers=auth(nurse), json={"heart_rate": 84})
+        seen = set()
+        for _ in range(3):
+            event = ws.receive_json()
+            seen.add(event["type"])
+            assert event["patient_id"] == str(patient.id)
             if "prediction.created" in seen:
                 break
         assert {"observation.created", "prediction.created"} <= seen

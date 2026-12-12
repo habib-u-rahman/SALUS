@@ -1,12 +1,13 @@
 """Connection manager for dashboard WebSocket clients.
 
-Each connection remembers who it belongs to (user id, role, ward, and for
-nurses the patients assigned to them; for patients their own record), so
-an event is only delivered to people allowed to see that patient:
+Each connection remembers who it belongs to (user id, role, ward, and the
+patients they may see - see access.visible_patient_ids), so an event is
+only delivered to people allowed to see that patient:
 
 - admin:  every event (live activity view)
-- doctor: patients in their ward
-- nurse:  patients assigned to them
+- doctor: patients in their ward, their attending patients, and anyone
+  explicitly assigned to them (matches access.visible_patients_query)
+- nurse:  patients assigned to them (same rule as doctor)
 - patient: their own record only
 
 Events are produced inside synchronous request handlers and background
@@ -72,9 +73,9 @@ class ConnectionManager:
             return True
         if patient_id is None:
             return False
-        if client.role == "doctor":
-            return ward_id is not None and ward_id == client.ward_id
-        return patient_id in client.patient_ids  # nurse, patient
+        if client.role == "doctor" and ward_id is not None and ward_id == client.ward_id:
+            return True
+        return patient_id in client.patient_ids  # doctor (outside ward), nurse, patient
 
     async def broadcast(
         self, message: dict, ward_id: uuid.UUID | None = None, patient_id: uuid.UUID | None = None

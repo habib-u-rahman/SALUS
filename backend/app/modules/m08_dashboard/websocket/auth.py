@@ -48,7 +48,9 @@ async def authenticate_websocket(websocket: WebSocket) -> Client | None:
             if issued_at is not None and issued_at < int(user.password_changed_at.timestamp()):
                 return None
         ward_id = user.staff_profile.ward_id if user.staff_profile else None
-        patient_ids = visible_patient_ids(db, user) if user.role.value in ("nurse", "patient") else set()
+        patient_ids = (
+            visible_patient_ids(db, user) if user.role.value in ("doctor", "nurse", "patient") else set()
+        )
         return Client(
             websocket=websocket,
             user_id=user.id,

@@ -50,10 +50,11 @@ def _reading(o: Observation) -> Reading | None:
     return Reading(kind=o.name, value=float(value), recorded_at=o.effective_at, observation_id=str(o.id))
 
 
-def load_window(db: Session, patient_id, as_of: datetime):
+def load_window(db: Session, patient_id, as_of: datetime, admitted_at: datetime | None = None):
     start = as_of - timedelta(hours=settings.SCORING_WINDOW_HOURS)
     # Look back 24 h: labs are drawn less often, and the patient's own
     # baseline (their earliest readings) is compared with the current ones.
+    lookback_start = as_of - timedelta(hours=24)
     rows = (
         db.query(Observation)
         .filter(
@@ -61,12 +62,32 @@ def load_window(db: Session, patient_id, as_of: datetime):
             Observation.status == ObservationStatus.FINAL,
             Observation.name.in_(MODEL_KINDS),
             Observation.effective_at <= as_of,
-            Observation.effective_at >= as_of - timedelta(hours=24),
+            Observation.effective_at >= lookback_start,
         )
         .order_by(Observation.effective_at)
         .all()
     )
     readings = [r for r in (_reading(o) for o in rows) if r is not None]
+    if admitted_at is not None and admitted_at < lookback_start:
+        # Long stay: the rolling 24h lookback no longer reaches admission,
+        # so personal_baseline() (which uses each kind's *earliest* reading
+        # in the window) would anchor to "~24h ago" instead of the
+        # patient's true admission baseline. Fetch their first 90 minutes
+        # of readings separately so the baseline stays anchored to
+        # admission regardless of stay length.
+        baseline_rows = (
+            db.query(Observation)
+            .filter(
+                Observation.patient_id == patient_id,
+                Observation.status == ObservationStatus.FINAL,
+                Observation.name.in_(MODEL_KINDS),
+                Observation.effective_at >= admitted_at,
+                Observation.effective_at <= admitted_at + timedelta(minutes=90),
+            )
+            .order_by(Observation.effective_at)
+            .all()
+        )
+        readings += [r for r in (_reading(o) for o in baseline_rows) if r is not None]
     return group_readings(readings, start=start, end=as_of)
 
 
@@ -90,7 +111,7 @@ def score_patient(
     as_of = as_of or latest_reading_time(db, patient.id)
     if as_of is None:
         return None
-    window = load_window(db, patient.id, as_of)
+    window = load_window(db, patient.id, as_of, admitted_at=patient.admitted_at)
     if window.count == 0:
         return None
     result = predict_risk(window)

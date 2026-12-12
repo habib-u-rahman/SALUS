@@ -101,6 +101,42 @@ def test_personal_baseline_needs_history():
     assert personal_baseline(short, "heart_rate") is None
 
 
+def test_long_stay_baseline_anchors_to_admission_not_the_rolling_window(db_session, make_patient):
+    """load_window()'s 24h lookback is for *current* features; a patient's
+    personal_baseline() must still reflect their admission vitals even
+    days into the stay, not whatever the rolling window's earliest
+    reading happens to be (see scoring.load_window's admitted_at
+    handling)."""
+    import uuid as uuid_module
+
+    from app.modules.m01_data_intake.services.readings import save_generator_value
+    from app.modules.m02_sepsis_prediction.services.scoring import load_window
+
+    admitted_at = T0 - timedelta(days=5)
+    patient = make_patient(is_simulated=True)
+    patient.admitted_at = admitted_at
+    db_session.flush()
+
+    for i in range(4):  # admission-time baseline: a healthy ~71 bpm
+        save_generator_value(
+            db_session, patient=patient, generator_run_id=None, key="heart_rate", value=70 + i,
+            effective_at=admitted_at + timedelta(minutes=20 * i), panel_id=uuid_module.uuid4(),
+        )
+    as_of = admitted_at + timedelta(days=5)
+    for i in range(6):  # days later, drifting up toward 100 bpm over the last 20h
+        save_generator_value(
+            db_session, patient=patient, generator_run_id=None, key="heart_rate", value=95 + i,
+            effective_at=as_of - timedelta(hours=20 - 4 * i), panel_id=uuid_module.uuid4(),
+        )
+    db_session.flush()
+
+    window = load_window(db_session, patient.id, as_of, admitted_at=patient.admitted_at)
+    baseline = personal_baseline(window, "heart_rate")
+    assert baseline is not None and baseline < 75, (
+        "baseline must reflect admission vitals, not the drifted last-24h window"
+    )
+
+
 def test_saving_readings_scores_the_patient(client, db_session, live_scoring, admitted_patient, nurse_user):
     response = client.post(
         f"/api/v1/patients/{admitted_patient.id}/readings", headers=headers(nurse_user),

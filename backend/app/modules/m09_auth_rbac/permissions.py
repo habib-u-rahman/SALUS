@@ -80,9 +80,9 @@ def require_patient_access(
     route body runs: doctor/nurse -> patients in their own ward
     (staff_profiles.ward_id) or where they are the attending doctor;
     patient -> only the patient record linked to their own user account;
-    admin -> never (clinical data is out of scope for that role). Module 8
-    will extend this with explicit nurse/doctor assignments later - this
-    is the one place that changes.
+    admin -> never (clinical data is out of scope for that role). Module 8's
+    explicit nurse/doctor assignments (m08_dashboard.models.assignment)
+    also grant access.
 
     Imports Patient from m08_dashboard locally (not at module load time)
     to avoid a import-time cycle: m08_dashboard's Patient model only
@@ -106,6 +106,21 @@ def require_patient_access(
         same_ward = staff_profile is not None and staff_profile.ward_id == patient.ward_id
         is_attending = patient.attending_doctor_id == current_user.id
         if same_ward or is_attending:
+            return patient
+        # Module 8: an explicit assignment (e.g. a nurse covering another
+        # ward) also grants access.
+        from app.modules.m08_dashboard.models.assignment import Assignment
+
+        assigned = (
+            db.query(Assignment.id)
+            .filter(
+                Assignment.patient_id == patient.id,
+                Assignment.user_id == current_user.id,
+                Assignment.unassigned_at.is_(None),
+            )
+            .first()
+        )
+        if assigned is not None:
             return patient
         raise AppError("forbidden", "You do not have permission to perform this action.", 403)
 

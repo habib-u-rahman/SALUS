@@ -1,7 +1,8 @@
 """Application entry point: creates the FastAPI app, wires up CORS, registers
 every API router under settings.API_PREFIX, manages startup/shutdown via a
-lifespan context manager, exposes a stub realtime WebSocket endpoint, and
-reports liveness + database connectivity on GET /health.
+lifespan context manager (scheduler, demo generator, live WebSocket hub,
+risk-scoring subscription), serves the authenticated dashboard WebSocket,
+and reports liveness + database connectivity on GET /health.
 
 Belongs to: all modules (this is the composition root that wires the whole
 backend together). Each router is imported from its own module folder
@@ -9,6 +10,7 @@ under app/modules/ rather than a shared routes package.
 """
 
 import asyncio
+import json
 from contextlib import asynccontextmanager
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -26,6 +28,7 @@ from app.modules.m01_data_intake.routes.fhir_api import router as fhir_router
 from app.modules.m01_data_intake.routes.generator import router as generator_router
 from app.modules.m01_data_intake.routes.observations import router as observations_router
 from app.modules.m02_sepsis_prediction.routes.predictions import router as predictions_router
+from app.modules.m02_sepsis_prediction.services.scoring import register_event_handlers
 from app.modules.m03_prescription_recognition.routes.prescriptions import (
     router as prescriptions_router,
 )
@@ -40,33 +43,43 @@ from app.modules.m07_patient_portal.routes.reminders import router as reminders_
 from app.modules.m07_patient_portal.routes.scans import router as scans_router
 from app.modules.m07_patient_portal.routes.warnings import router as portal_warnings_router
 from app.modules.m08_dashboard.routes.alerts import router as alerts_router
+from app.modules.m08_dashboard.routes.dashboard import router as dashboard_router
 from app.modules.m08_dashboard.routes.patients import router as patients_router
 from app.modules.m08_dashboard.routes.patients import wards_router
 from app.modules.m08_dashboard.routes.tasks import router as tasks_router
+from app.modules.m08_dashboard.websocket.auth import POLICY_VIOLATION, authenticate_websocket
+from app.modules.m08_dashboard.websocket.manager import manager
 from app.modules.m09_auth_rbac.routes.auth import router as auth_router
 from app.modules.m09_auth_rbac.routes.users import router as users_router
 from app.modules.m10_admin.routes.account_requests import router as account_requests_router
 from app.modules.m10_admin.routes.admin import router as admin_router
+from app.modules.m10_admin.routes.system import router as admin_system_router
 from app.scheduler.jobs import schedule_jobs
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: configure logging, start the scheduler (Module 7's dose
-    reminders - see app/scheduler/jobs.py), load ML models.
-    Shutdown: stop the scheduler, release resources, and cancel any demo
-    generator run still in flight (see generator/runner.py) so nothing
-    keeps sleeping/writing after the app itself has stopped.
-
-    TODO: once the ML model loaders are real, start/stop them here too.
+    """Startup: configure logging, subscribe Module 2 risk scoring to new
+    readings, bind the WebSocket hub to this event loop, start the
+    scheduler (dose reminders, scoring sweep, health check - see
+    app/scheduler/jobs.py).
+    Shutdown: stop the scheduler and cancel any demo generator run still
+    in flight (see generator/runner.py) so nothing keeps sleeping/writing
+    after the app itself has stopped.
     """
     configure_logging()
-    generator_runner.set_main_loop(asyncio.get_running_loop())
-    scheduler = AsyncIOScheduler()
-    schedule_jobs(scheduler)
-    scheduler.start()
+    register_event_handlers()
+    loop = asyncio.get_running_loop()
+    generator_runner.set_main_loop(loop)
+    manager.bind_loop(loop)
+    scheduler = None
+    if settings.SCHEDULER_ENABLED:
+        scheduler = AsyncIOScheduler()
+        schedule_jobs(scheduler)
+        scheduler.start()
     yield
-    scheduler.shutdown(wait=False)
+    if scheduler is not None:
+        scheduler.shutdown(wait=False)
     await generator_runner.stop_all()
 
 
@@ -87,6 +100,8 @@ for router in (
     users_router,
     admin_router,
     account_requests_router,
+    admin_system_router,
+    dashboard_router,
     patients_router,
     wards_router,
     observations_router,
@@ -113,19 +128,26 @@ for router in (
 
 @app.websocket("/ws/dashboard")
 async def dashboard_websocket(websocket: WebSocket) -> None:
-    """Stub realtime channel for alert/reading push to doctor & nurse dashboards.
-
-    TODO: authenticate the connection (see
-    app/modules/m08_dashboard/websocket/auth.py) and register it with
-    ConnectionManager (app/modules/m08_dashboard/websocket/manager.py)
-    instead of just accepting and echoing.
-    """
+    """Live channel for dashboards. Connect with ?token=<access token>.
+    The server pushes alert, reading, risk-score and generator events for
+    the patients this user may see; the client may send "ping"."""
+    client = await authenticate_websocket(websocket)
+    if client is None:
+        await websocket.close(code=POLICY_VIOLATION)
+        return
     await websocket.accept()
+    await manager.connect(client)
     try:
+        await websocket.send_text(json.dumps({"type": "connected", "patient_id": None,
+                                              "data": {"role": client.role}}))
         while True:
-            await websocket.receive_text()
+            message = await websocket.receive_text()
+            if message == "ping":
+                await websocket.send_text(json.dumps({"type": "pong", "patient_id": None, "data": {}}))
     except WebSocketDisconnect:
         pass
+    finally:
+        await manager.disconnect(client)
 
 
 @app.get("/health")

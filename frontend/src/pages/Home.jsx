@@ -1,23 +1,10 @@
-// Landing page: confirms the frontend can reach the backend by calling
-// GET /health. Belongs to: shared infrastructure (not owned by one module).
+// Entry route "/": sends signed-in users to their role's home and everyone
+// else to sign-in. Belongs to: Module 9 Login & Role-Based Access (frontend side).
 
-import { useEffect, useState } from 'react'
-import { API_ROOT } from '../services/api.js'
+import { Navigate } from 'react-router-dom'
+import { destinationFor, useAuth } from '../context/AuthContext.jsx'
 
 export default function Home() {
-  const [status, setStatus] = useState('checking...')
-
-  useEffect(() => {
-    fetch(`${API_ROOT}/health`)
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('unreachable'))
-  }, [])
-
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-2">
-      <h1 className="text-2xl font-semibold">SALUS</h1>
-      <p>Backend: {status}</p>
-    </div>
-  )
+  const { user } = useAuth()
+  return <Navigate to={user ? destinationFor(user) : '/sign-in'} replace />
 }

@@ -15,6 +15,31 @@ from app.modules.m10_admin.models.setting import Setting
 
 SEPSIS_ALERT_THRESHOLD_KEY = "sepsis_alert_threshold"
 HOSPITAL_EMAIL_DOMAINS_KEY = "hospital_email_domains"
+ALERT_REPEAT_MINUTES_KEY = "alert_repeat_minutes"
+GENERATOR_SPEED_KEY = "generator_default_speed"
+
+# Settings an administrator may change from the admin panel, with the
+# allowed range for numeric ones. Anything not listed here is read-only.
+EDITABLE_SETTINGS: dict[str, dict] = {
+    SEPSIS_ALERT_THRESHOLD_KEY: {
+        "label": "Sepsis alert threshold",
+        "description": "Risk score (0-1) at or above which an alert is raised.",
+        "type": "float", "min": 0.30, "max": 0.99,
+        "default": lambda: settings.SEPSIS_ALERT_THRESHOLD,
+    },
+    ALERT_REPEAT_MINUTES_KEY: {
+        "label": "Quiet period after an alert is resolved (minutes)",
+        "description": "A patient cannot raise a new alert this soon after the last one was resolved.",
+        "type": "int", "min": 0, "max": 1440,
+        "default": lambda: settings.ALERT_REPEAT_MINUTES,
+    },
+    GENERATOR_SPEED_KEY: {
+        "label": "Demo generator default speed",
+        "description": "How much faster than real time the demo generator plays a scenario (240 = 8 hours in 2 minutes).",
+        "type": "float", "min": 1, "max": 600,
+        "default": lambda: settings.GENERATOR_DEFAULT_SPEED,
+    },
+}
 
 
 def get_setting(db: Session, key: str, default=None):
@@ -44,7 +69,15 @@ def set_setting(
 def get_sepsis_alert_threshold(db: Session) -> float:
     """Read the "sepsis_alert_threshold" setting, falling back to
     settings.SEPSIS_ALERT_THRESHOLD when no admin override exists."""
-    return get_setting(db, SEPSIS_ALERT_THRESHOLD_KEY, settings.SEPSIS_ALERT_THRESHOLD)
+    return float(get_setting(db, SEPSIS_ALERT_THRESHOLD_KEY, settings.SEPSIS_ALERT_THRESHOLD))
+
+
+def get_alert_repeat_minutes(db: Session) -> int:
+    return int(get_setting(db, ALERT_REPEAT_MINUTES_KEY, settings.ALERT_REPEAT_MINUTES))
+
+
+def get_generator_speed(db: Session) -> float:
+    return float(get_setting(db, GENERATOR_SPEED_KEY, settings.GENERATOR_DEFAULT_SPEED))
 
 
 def get_hospital_email_domains(db: Session) -> list[str]:

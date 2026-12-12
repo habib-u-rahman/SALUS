@@ -21,8 +21,11 @@ from app.modules.m08_dashboard.schemas.patient import (
     PatientListResponse,
     PatientOut,
 )
+from app.modules.m08_dashboard.services.access import visible_patient_ids
 from app.modules.m08_dashboard.services.patients import admit_patient, discharge_patient, free_beds
+from app.modules.m08_dashboard.websocket.manager import manager
 from app.modules.m09_auth_rbac.models.enums import UserRole
+from app.modules.m09_auth_rbac.models.staff_profile import StaffProfile
 from app.modules.m09_auth_rbac.models.user import User
 from app.modules.m09_auth_rbac.permissions import require_patient_access, require_role
 from app.modules.m10_admin.services.audit import log_action
@@ -75,7 +78,29 @@ def admit(
         entity_id=patient.id, details={"mrn": patient.mrn, "ward_id": str(payload.ward_id)},
     )
     db.commit()
+    _refresh_connected_scopes_for_ward(db, payload.ward_id, payload.attending_doctor_id)
     return _to_out(patient)
+
+
+def _refresh_connected_scopes_for_ward(
+    db: Session, ward_id: uuid.UUID, attending_doctor_id: uuid.UUID | None
+) -> None:
+    """A newly admitted patient becomes visible to the ward's staff and to
+    their attending doctor (if set) - already-connected WebSocket clients
+    cache their visible patient ids at connect time (see websocket/auth.py),
+    so without this they'd miss live alerts for this patient until they
+    reconnect."""
+    connected = manager.connected_users()
+    if not connected:
+        return
+    candidates = {attending_doctor_id} if attending_doctor_id else set()
+    candidates |= {
+        uid for (uid,) in db.query(StaffProfile.user_id).filter(StaffProfile.ward_id == ward_id).all()
+    }
+    for uid in candidates & connected:
+        user = db.get(User, uid)
+        if user is not None:
+            manager.refresh_scope(uid, visible_patient_ids(db, user))
 
 
 @router.get("", response_model=PatientListResponse)

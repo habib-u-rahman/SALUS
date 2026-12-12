@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
-import { getPortalHome, markPortalDoseTaken, portalErrorMessage } from '../../services/portalApi.js'
+import { getPortalHome, listPortalWarnings, markPortalDoseTaken, portalErrorMessage } from '../../services/portalApi.js'
 
 function formatDoseTime(time) {
   if (!time) return ''
@@ -59,6 +59,15 @@ export default function PatientHome() {
     }
   }
 
+  async function openTopWarning() {
+    try {
+      const warnings = await listPortalWarnings()
+      navigate(`/patient/warnings/${warnings[0]?.id || 'warning-1'}`)
+    } catch {
+      navigate('/patient/warnings/warning-1')
+    }
+  }
+
   function askSalus() {
     const trimmedQuestion = question.trim()
     if (!trimmedQuestion) return
@@ -109,7 +118,7 @@ export default function PatientHome() {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/patient/warnings/warning-1')}
+            onClick={openTopWarning}
             className="h-10 shrink-0 rounded-xl border-2 border-patient-warning px-5 text-sm font-medium text-patient-warning transition hover:bg-patient-warning/5 focus:outline-none focus-visible:ring-4 focus-visible:ring-patient-warning/20"
           >
             {t('home.seeDetails')}

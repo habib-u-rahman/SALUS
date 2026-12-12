@@ -65,7 +65,7 @@ export default function PatientLayout({ children, title = 'Home' }) {
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => `flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition ${isActive ? 'bg-[#2d56c8]' : 'text-[#dbe7ff] hover:bg-white/10'}`}
+              className={({ isActive }) => `flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-white/35 ${isActive ? 'bg-[#2d56c8]' : 'text-[#dbe7ff] hover:bg-white/10'}`}
             >
               <NavIcon name={item.icon} />
               <span>{t(item.label)}</span>

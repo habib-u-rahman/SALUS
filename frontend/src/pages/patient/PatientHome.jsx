@@ -6,16 +6,7 @@ import Button from '../../components/ui/Button.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
 import { getPortalHome, listPortalWarnings, markPortalDoseTaken, portalErrorMessage } from '../../services/portalApi.js'
-
-function formatDoseTime(time) {
-  if (!time) return ''
-  const [hoursText, minutesText = '00'] = time.split(':')
-  const hours = Number(hoursText)
-  if (!Number.isFinite(hours)) return time
-  const period = hours >= 12 ? 'PM' : 'AM'
-  const displayHours = hours % 12 || 12
-  return `${displayHours}:${minutesText} ${period}`
-}
+import { formatPatientClock } from './patientTime.js'
 
 export default function PatientHome() {
   const navigate = useNavigate()
@@ -139,7 +130,7 @@ export default function PatientHome() {
           <div className="mt-4 divide-y divide-line/70">
             {home.today_doses.map((dose) => (
               <div key={dose.scheduled_dose_id} className="grid min-h-[70px] grid-cols-[74px_44px_minmax(0,1fr)_auto] items-center gap-3 py-2">
-                <time className="text-sm text-ink">{formatDoseTime(dose.time)}</time>
+                <time className="text-sm text-ink">{formatPatientClock(dose.time)}</time>
                 {dose.status === 'taken' ? (
                   <span className="grid size-8 place-items-center rounded-full border border-patient-success/20 bg-patient-success-bg text-patient-success" aria-label={t('home.taken')}>✓</span>
                 ) : dose.status === 'due' ? (

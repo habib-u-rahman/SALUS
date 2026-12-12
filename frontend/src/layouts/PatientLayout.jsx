@@ -27,12 +27,26 @@ function ShieldLogo() {
 }
 
 function NavIcon({ name }) {
+  if (name === 'plus') {
+    return (
+      <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 8v8M8 12h8" />
+      </svg>
+    )
+  }
+  if (name === 'chat') {
+    return (
+      <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 11.5a8 8 0 01-8.5 8H8l-5 2 1.7-5A8.5 8.5 0 113 11.5a8.5 8.5 0 018-8.5h2a8 8 0 018 8.5z" />
+      </svg>
+    )
+  }
+
   const paths = {
     home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z',
     pill: 'M10.5 13.5l3-3m-8 7a4.24 4.24 0 006 0l6-6a4.24 4.24 0 000-6 4.24 4.24 0 00-6 0l-6 6a4.24 4.24 0 000 6z',
-    plus: 'M12 5v14M5 12h14',
     bell: 'M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zm-8 12h4',
-    chat: 'M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4v8z',
     users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zm13 10v-2a4 4 0 00-3-3.87m-2-12a4 4 0 010 7.75',
   }
   return (
@@ -73,8 +87,13 @@ export default function PatientLayout({ children, title = 'Home' }) {
           ))}
         </nav>
         <div className="mt-auto space-y-1 border-t border-white/10 pt-4">
-          <button type="button" disabled className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-white/60 opacity-70">
-            <span aria-hidden="true">⚙</span>{t('nav.settings')}
+          <button type="button" className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-white/60 opacity-70" disabled>
+            <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 7h6m4 0h6M4 17h10m4 0h2" />
+              <circle cx="12" cy="7" r="2" />
+              <circle cx="16" cy="17" r="2" />
+            </svg>
+            {t('nav.settings')}
           </button>
           <button type="button" onClick={onSignOut} className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-[#dbe7ff] hover:bg-white/10">
             <span aria-hidden="true">↪</span>{t('nav.signOut')}

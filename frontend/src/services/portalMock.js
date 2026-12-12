@@ -43,23 +43,23 @@ const state = {
       { label: 'Aspirin label', url: 'https://www.drugs.com/aspirin.html' },
       { label: 'Interaction check', url: 'https://www.drugs.com/drug_interactions.html' },
     ],
-    status: 'open', checked_at: '2026-10-14T10:43:00Z', acknowledged_at: null,
+    status: 'open', checked_at: '2026-10-14T10:43:00+05:00', acknowledged_at: null,
     medicine_a: { id: 'med-5', brand_name: 'Brufen', added_by: 'Added by me' },
     medicine_b: { id: 'med-4', brand_name: 'Disprin', added_by: 'Dr. Sana Malik' },
   }],
   reminders: [
     { id: 'reminder-1', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', times: ['08:30', '20:30'], days_of_week: [1,2,3,4,5,6,7], timing_note: 'with meals', active: true, is_prn: false },
     { id: 'reminder-2', medication_id: 'med-2', medicine_name: 'Risek 20 mg', times: ['08:00'], days_of_week: [1,2,3,4,5,6,7], timing_note: 'before breakfast', active: true, is_prn: false },
-    { id: 'reminder-3', medication_id: 'med-3', medicine_name: 'Concor 5 mg', times: ['09:00'], days_of_week: [1,2,3,4,5,6,7], timing_note: 'morning', active: true, is_prn: false },
+    { id: 'reminder-3', medication_id: 'med-3', medicine_name: 'Concor 5 mg', times: ['09:00'], days_of_week: [1,2,3,4,5,6,7], timing_note: null, active: true, is_prn: false },
     { id: 'reminder-4', medication_id: 'med-4', medicine_name: 'Disprin 75 mg', times: ['14:00'], days_of_week: [1,2,3,4,5,6,7], timing_note: 'after lunch', active: true, is_prn: false },
     { id: null, medication_id: 'med-5', medicine_name: 'Brufen 400 mg', times: [], days_of_week: [], timing_note: 'when needed', active: false, is_prn: true },
   ],
   doses: [
-    { id: 'dose-1', medication_id: 'med-2', medicine_name: 'Risek 20 mg', due_at: '2026-10-14T08:00:00Z', status: 'taken', responded_at: '2026-10-14T08:02:00Z' },
-    { id: 'dose-2', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-14T08:30:00Z', status: 'taken', responded_at: '2026-10-14T08:31:00Z' },
-    { id: 'dose-3', medication_id: 'med-3', medicine_name: 'Concor 5 mg', due_at: '2026-10-14T09:00:00Z', status: 'taken', responded_at: '2026-10-14T09:03:00Z' },
-    { id: 'dose-4', medication_id: 'med-4', medicine_name: 'Disprin 75 mg', due_at: '2026-10-14T14:00:00Z', status: 'due', responded_at: null },
-    { id: 'dose-5', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-14T20:30:00Z', status: 'upcoming', responded_at: null },
+    { id: 'dose-1', medication_id: 'med-2', medicine_name: 'Risek 20 mg', due_at: '2026-10-14T08:00:00+05:00', status: 'taken', responded_at: '2026-10-14T08:02:00+05:00' },
+    { id: 'dose-2', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-14T08:30:00+05:00', status: 'taken', responded_at: '2026-10-14T08:31:00+05:00' },
+    { id: 'dose-3', medication_id: 'med-3', medicine_name: 'Concor 5 mg', due_at: '2026-10-14T09:00:00+05:00', status: 'taken', responded_at: '2026-10-14T09:03:00+05:00' },
+    { id: 'dose-4', medication_id: 'med-4', medicine_name: 'Disprin 75 mg', due_at: '2026-10-14T14:00:00+05:00', status: 'due', responded_at: null },
+    { id: 'dose-5', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-14T20:30:00+05:00', status: 'upcoming', responded_at: null },
   ],
   adherence: {
     percent: 91, taken: 30, total: 33,
@@ -73,9 +73,9 @@ const state = {
       { date: '2026-10-14', label: 'Today', had_missed: false, in_progress: true },
     ],
     missed_doses: [
-      { id: 'miss-1', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-12T20:30:00Z', status: 'missed', responded_at: null },
-      { id: 'miss-2', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-10T20:30:00Z', status: 'missed', responded_at: null },
-      { id: 'miss-3', medication_id: 'med-4', medicine_name: 'Disprin 75 mg', due_at: '2026-10-09T14:00:00Z', status: 'missed', responded_at: null },
+      { id: 'miss-1', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-12T20:30:00+05:00', status: 'missed', responded_at: null },
+      { id: 'miss-2', medication_id: 'med-1', medicine_name: 'Glucophage 500 mg', due_at: '2026-10-10T20:30:00+05:00', status: 'missed', responded_at: null },
+      { id: 'miss-3', medication_id: 'med-4', medicine_name: 'Disprin 75 mg', due_at: '2026-10-09T14:00:00+05:00', status: 'missed', responded_at: null },
     ],
   },
   family: {
@@ -103,8 +103,8 @@ export async function mockListWarnings() { await wait(); return clone(state.warn
 export async function mockGetWarning(id) { await wait(); const warning = state.warnings.find((item) => item.id === id); if (!warning) throw new Error('Warning not found.'); return clone(warning) }
 export async function mockAcknowledgeWarning(id) { await wait(); const warning = state.warnings.find((item) => item.id === id); if (warning) { warning.status = 'acknowledged'; warning.acknowledged_at = new Date().toISOString(); state.home.open_warnings_count = 0 } return clone(warning) }
 export async function mockListReminders() { await wait(); return clone(state.reminders) }
-export async function mockCreateReminder(payload) { await wait(); const row = { id: `reminder-${state.reminders.length + 1}`, medication_id: payload.medication_id, medicine_name: 'Medicine', times: payload.times, days_of_week: payload.days_of_week || [1,2,3,4,5,6,7], timing_note: payload.timing_note || null, active: true, is_prn: false }; state.reminders.push(row); return clone(row) }
-export async function mockUpdateReminder(id, payload) { await wait(); const row = state.reminders.find((item) => item.id === id); if (row) Object.assign(row, payload); return clone(row) }
+export async function mockCreateReminder(payload) { await wait(); const medicine = state.medicines.find((item) => item.id === payload.medication_id); const row = { id: `reminder-${state.reminders.length + 1}`, medication_id: payload.medication_id, medicine_name: medicine ? `${medicine.brand_name} ${medicine.dose_text}` : 'Medicine', times: payload.times, days_of_week: payload.days_of_week || [1,2,3,4,5,6,7], timing_note: payload.timing_note || null, active: true, is_prn: false }; state.reminders.push(row); return clone(row) }
+export async function mockUpdateReminder(id, payload) { await wait(); const row = state.reminders.find((item) => item.id === id); if (row) { state.reminders.forEach((item) => { if (item.medication_id === row.medication_id) Object.assign(item, payload) }) } return clone(row ? state.reminders.find((item) => item.medication_id === row.medication_id) : row) }
 export async function mockDeleteReminder(id) { await wait(); state.reminders = state.reminders.filter((item) => item.id !== id); return undefined }
 export async function mockGetDosesToday() { await wait(); return clone(state.doses) }
 export async function mockMarkDoseTaken(id) { await wait(); const dose = state.doses.find((item) => item.id === id); if (dose) { dose.status = 'taken'; dose.responded_at = new Date().toISOString(); state.home.today_taken = state.doses.filter((item) => item.status === 'taken').length } return clone(dose) }
@@ -117,3 +117,5 @@ export async function mockSendFamilyInvite(payload) { await wait(); state.family
 export async function mockAddDependent(payload) { await wait(); const dependent = { patient_id: `dependent-${state.family.cared_for.length + 1}`, link_id: `link-${state.family.cared_for.length + 1}`, full_name: payload.full_name, relationship: payload.relationship, age_years: 9, next_dose_text: null, open_warnings_count: 0, is_dependent: true }; state.family.cared_for.push(dependent); return clone(dependent) }
 export async function mockRemoveFamilyLink(id) { await wait(); state.family.cared_for = state.family.cared_for.filter((person) => person.link_id !== id); return clone({ message: 'Family link removed.' }) }
 export async function mockGetNotifications() { await wait(); return clone([{ id: 'notification-1', kind: 'warning', title: 'Medicine interaction warning', body: 'Brufen and Disprin may need a review.', data: { warning_id: 'warning-1' }, read_at: null, created_at: '2026-10-14T10:43:00Z' }]) }
+// MOCK until m06_assistant_rag is ready.
+export async function mockAskSalus(question) { await wait(600); const text = String(question || '').toLowerCase(); if (text.includes('glucophage') || text.includes('food')) return 'Yes. Glucophage (metformin) is best taken with meals or just after eating. This helps prevent an upset stomach. Keep taking it the way Dr. Imran Qureshi prescribed: 500 mg twice a day.'; if (text.includes('risek')) return 'Risek is usually taken before breakfast. If you miss a dose, take it when you remember unless it is close to the next dose. Ask your doctor or pharmacist if you are unsure.'; if (text.includes('panadol') || text.includes('headache')) return 'Panadol (paracetamol) does not interact with any of your current medicines. Do not take more than 8 tablets of 500 mg in 24 hours. If the headache lasts more than 3 days, see your doctor.'; return 'I can only answer from your medicine list and official drug labels. Please ask a more specific question or speak with your doctor about your symptoms.' }

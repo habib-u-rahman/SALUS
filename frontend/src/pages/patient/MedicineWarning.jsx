@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
 import { t } from '../../i18n/index.js'
 import { acknowledgePortalWarning, getPortalWarning, portalErrorMessage } from '../../services/portalApi.js'
+import { formatPatientCheckedTime } from './patientTime.js'
 
 const suggestedQuestions = [
   'What can I take for pain instead?',
@@ -90,9 +91,7 @@ export default function MedicineWarning() {
     return <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">{t('warning.empty')}</div>
   }
 
-  const checkedDate = warning.checked_at
-    ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(warning.checked_at))
-    : ''
+  const checkedDate = formatPatientCheckedTime(warning.checked_at)
 
   return (
     <div>

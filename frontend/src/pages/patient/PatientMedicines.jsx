@@ -1,13 +1,15 @@
 // Patient medicine list. Belongs to: Module 7 Patient Portal.
 
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
 import { listPortalMedicines, listPortalWarnings, portalErrorMessage } from '../../services/portalApi.js'
 
 export default function PatientMedicines() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const patientId = new URLSearchParams(location.search).get('for')
   const [medicines, setMedicines] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -17,7 +19,7 @@ export default function PatientMedicines() {
     setLoading(true)
     setError('')
     try {
-      setMedicines(await listPortalMedicines())
+      setMedicines(await listPortalMedicines({ patientId }))
     } catch (err) {
       setError(portalErrorMessage(err, t('medicines.error')))
     } finally {
@@ -27,17 +29,17 @@ export default function PatientMedicines() {
 
   useEffect(() => {
     let ignore = false
-    listPortalMedicines()
+    listPortalMedicines({ patientId })
       .then((data) => { if (!ignore) setMedicines(data) })
       .catch((err) => { if (!ignore) setError(portalErrorMessage(err, t('medicines.error'))) })
       .finally(() => { if (!ignore) setLoading(false) })
     return () => { ignore = true }
-  }, [])
+  }, [patientId])
 
   async function openMedicineWarning(medicine) {
     if (medicine.safety !== 'check_with_doctor') return
     try {
-      const warnings = await listPortalWarnings()
+      const warnings = await listPortalWarnings(patientId)
       const warning = warnings.find((item) =>
         item.medicine_a?.id === medicine.id || item.medicine_b?.id === medicine.id,
       )
@@ -67,6 +69,12 @@ export default function PatientMedicines() {
 
   return (
     <div>
+      {patientId && (
+        <div className="mb-5 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          {t('family.viewing')} {patientId === 'rashid-1' ? 'Rashid Khan' : 'Hira Khan'} {t('nav.medicines')}
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-4">
         <TextField
           label=""

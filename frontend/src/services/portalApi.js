@@ -205,8 +205,8 @@ export async function getPortalNotifications() {
   return data
 }
 
-// TODO: Replace this mock assistant with the future Ask SALUS backend endpoint.
 export async function askSalus(question) {
+  if (MOCK) return mock.mockAskSalus(question)
   await new Promise((resolve) => setTimeout(resolve, 600))
   const text = String(question || '').toLowerCase()
   if (text.includes('glucophage') || text.includes('food')) {

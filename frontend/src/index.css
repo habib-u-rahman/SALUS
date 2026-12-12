@@ -2,7 +2,7 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
 
-/* SALUS design tokens (from the Figma auth screens). */
+/* SALUS design tokens (from the Figma auth and patient screens). */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, sans-serif;
@@ -19,6 +19,13 @@
   --color-muted: #5b6577;
   --color-line: #d3d9e4;
   --color-danger: #c0392b;
+
+  --color-patient-sidebar: #102b62;
+  --color-patient-surface: #f4f7fb;
+  --color-patient-warning: #c97a00;
+  --color-patient-warning-bg: #fff8eb;
+  --color-patient-success: #2a9d66;
+  --color-patient-success-bg: #edf8f1;
 }
 
 body {

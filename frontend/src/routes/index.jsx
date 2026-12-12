@@ -4,7 +4,6 @@
 
 import { Navigate } from 'react-router-dom'
 import AccountRequests from '../pages/admin/AccountRequests.jsx'
-import AgentMonitor from '../pages/admin/AgentMonitor.jsx'
 import AdminOverview from '../pages/admin/AdminOverview.jsx'
 import AlertSettings from '../pages/admin/AlertSettings.jsx'
 import AuditLog from '../pages/admin/AuditLog.jsx'
@@ -73,5 +72,4 @@ export const adminRoutes = [
   { path: '/admin/demo-generator', element: <MonitorFeed /> },
   { path: '/admin/settings', element: <AlertSettings /> },
   { path: '/admin/audit-log', element: <AuditLog /> },
-  { path: '/admin/agents', element: <AgentMonitor /> },
 ]

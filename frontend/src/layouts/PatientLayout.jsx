@@ -11,6 +11,7 @@ const navItems = [
   { to: '/patient/reminders', label: 'nav.reminders', icon: 'bell' },
   { to: '/patient/ask', label: 'nav.ask', icon: 'chat' },
   { to: '/patient/family', label: 'nav.family', icon: 'users' },
+  { to: '/patient/my-record', label: 'nav.hospitalRecord', icon: 'heart' },
 ]
 
 function ShieldLogo() {
@@ -48,6 +49,7 @@ function NavIcon({ name }) {
     pill: 'M10.5 13.5l3-3m-8 7a4.24 4.24 0 006 0l6-6a4.24 4.24 0 000-6 4.24 4.24 0 00-6 0l-6 6a4.24 4.24 0 000 6z',
     bell: 'M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zm-8 12h4',
     users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zm13 10v-2a4 4 0 00-3-3.87m-2-12a4 4 0 010 7.75',
+    heart: 'M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 000-7.8z',
   }
   return (
     <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

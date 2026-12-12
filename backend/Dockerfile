@@ -10,8 +10,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements/ requirements/
+# base.txt runs everything built so far. Add requirements/ai.txt once the
+# trained LSTM (PyTorch) and the agent/assistant modules are in use.
+RUN pip install --no-cache-dir -r requirements/base.txt
 
 COPY . .
 

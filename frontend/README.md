@@ -1,16 +1,29 @@
-# React + Vite
+# SALUS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite + Tailwind CSS 4 web app for the four SALUS roles.
 
-Currently, two official plugins are available:
+```bash
+cp .env.example .env      # VITE_API_URL=http://localhost:8000
+npm install
+npm run dev               # http://localhost:5173
+npm run build             # production build in dist/
+npm run lint
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Structure
 
-## React Compiler
+| Folder | Contents |
+|---|---|
+| `src/pages/auth` | Sign in, register, email verification, password reset, account under review |
+| `src/pages/doctor` | Ward overview, alerts, alert detail, admission form |
+| `src/pages/nurse` | My patients (bedside cards and alerts) |
+| `src/pages/shared` | Patient record used by doctors and nurses |
+| `src/pages/patient` | Patient home (English and Urdu) |
+| `src/pages/admin` | Overview, account requests, users, monitor feed, alert settings, audit log |
+| `src/components/clinical` | Risk displays, charts (Recharts), reasoning trace, alert actions, bedside entry form, timeline |
+| `src/context` | `AuthContext` (session), `LiveContext` (one WebSocket for live events) |
+| `src/services` | `api.js` (Axios + token refresh), `authApi.js`, `clinicalApi.js`, `socket.js` |
+| `src/routes` | Role-based route tables and guards |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Every role only reaches its own pages in the browser, and the backend
+checks the role again on every request.

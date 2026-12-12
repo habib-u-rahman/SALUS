@@ -47,9 +47,9 @@
 13. [Scope](#-scope)
 14. [Tools & Technologies](#%EF%B8%8F-tools--technologies)
 15. [Evaluation Plan](#-evaluation-plan)
-16. [Mockups](#%EF%B8%8F-mockups)
+16. [Screenshots](#%EF%B8%8F-screenshots)
 17. [Repository Structure](#-repository-structure)
-18. [Getting Started](#-getting-started)
+18. [Development Status](#-development-status) · [Getting Started](#-getting-started)
 19. [Software Methodology](#-software-methodology)
 20. [Timeline](#-timeline)
 21. [Key Concepts We Learn](#-key-concepts-we-learn)
@@ -183,12 +183,7 @@ Everything is shown through a **React dashboard** with **live WebSocket updates*
 
 ## 🏗️ System Architecture
 
-![SALUS System Architecture](docs/diagrams/architecture.png)
-
 > **Figure 1.** System architecture of SALUS, showing how patient vital signs and medicine images move through data capture, AI risk prediction and the RiskBridge medicine re-check to produce explained alerts for doctors, nurses and patients. The system stays silent until a patient's sepsis risk crosses a set threshold, and every treatment decision stays with the doctor.
-
-<details>
-<summary><b>📐 Simplified flow (Mermaid)</b></summary>
 
 ```mermaid
 flowchart LR
@@ -235,7 +230,6 @@ flowchart LR
     EX -.-> AS
 ```
 
-</details>
 
 ---
 
@@ -622,25 +616,27 @@ Built as a connected graph in **LangGraph**:
 
 ---
 
-## 🖼️ Mockups
+## 🖼️ Screenshots
+
+Screens from the current build (simulated patients, see [Demo walkthrough](#-demo-walkthrough)).
 
 | | |
 |:---:|:---:|
-| ![Doctor Dashboard](docs/mockups/01-doctor-dashboard.png) | ![Alert Detail](docs/mockups/02-alert-detail-riskbridge.png) |
-| **14.1 Doctor Dashboard**: patients ranked by sepsis risk, live vital trends, critical alert banner, pending approvals *(Modules 2, 5, 8)* | **14.2 Alert Detail with RiskBridge Recheck**: every medicine's safety before & after, reasoning trace, agents that ran, approval controls *(Modules 4, 5, 8)* |
-| ![Nurse Station](docs/mockups/03-nurse-station.png) | ![Bed Detail](docs/mockups/04-bed-detail.png) |
-| **14.3 Nurse Station: My Beds**: bedside alert with acknowledge / escalate only, assigned beds with risk levels, shift task list *(Modules 5, 8, 9)* | **14.4 Bed Detail & Vital Sign Entry**: 12 hours of readings, manual entry form, doctor's instructions, shift timeline *(Modules 1, 8)* |
-| ![Patient Home](docs/mockups/05-patient-home.png) | ![Medicine Recognition](docs/mockups/06-medicine-recognition.png) |
-| **14.5 Patient Home**: combined medicine list from three doctors, plain-language warning, next dose reminder, family members, assistant *(Modules 6, 7)* | **14.6 Medicine Recognition by Photograph**: recognised medicine, local brand → generic match, plain-language info, automatic safety check *(Modules 3, 7)* |
-| ![Admin Overview](docs/mockups/07-admin-overview.png) | ![AI Agent Monitor](docs/mockups/08-ai-agent-monitor.png) |
-| **14.7 Administrator Overview**: system statistics, staff awaiting approval, service health, adjustable thresholds, live activity log *(Modules 9, 10)* | **14.8 AI Agent Monitor**: all ten agents with status and speed, latest workflow run, weekly model accuracy, agent switches *(Modules 5, 10)* |
+| ![Doctor dashboard](docs/screenshots/05_doctor_dashboard.png) | ![Patient record](docs/screenshots/06_patient_view.png) |
+| **Doctor dashboard**: ward patients ranked by sepsis risk, live vitals, open alerts *(Modules 2, 8)* | **Patient record**: risk over time vs threshold, early warning vs qSOFA/NEWS2, vitals and labs, bedside entry, timeline *(Modules 1, 2, 8)* |
+| ![Alert detail](docs/screenshots/07_alert_detail.png) | ![Nurse station](docs/screenshots/08_nurse_station.png) |
+| **Alert detail**: full reasoning trace, qSOFA criteria, acknowledge / escalate / resolve *(Modules 5, 8)* | **Nurse station**: assigned beds, bedside alerts, acknowledge or escalate only *(Modules 8, 9)* |
+| ![Patient home](docs/screenshots/09_patient_home.png) | ![Admin overview](docs/screenshots/01_admin_overview.png) |
+| **Patient home**: own readings in plain English and Urdu *(Module 7, first part)* | **Administrator overview**: approvals, alerts, system health, live activity *(Modules 9, 10)* |
+| ![Demo generator](docs/screenshots/02_demo_generator.png) | ![Account requests](docs/screenshots/03_account_requests.png) |
+| **Demo generator**: play an 8-hour sepsis course in under a minute *(Module 1)* | **Account requests**: automatic checks, permissions, approve / reject *(Modules 9, 10)* |
 
 ---
 
 ## 📁 Repository Structure
 
-> Current layout (the scaffold is in place; module business logic is being
-> filled in incrementally - see each module's files for TODOs).
+> Modules 1, 2, 8, 9 and 10 are implemented; folders for Modules 3-7 hold
+> the planned structure for the next development stages.
 
 ```text
 salus/
@@ -670,7 +666,7 @@ salus/
 │   ├── alembic.ini
 │   └── tests/                       # pytest, mirrors app/modules/
 ├── ml/
-│   ├── sepsis/                      # train_lstm.py, train_baselines.py, evaluate.py
+│   ├── sepsis/                      # data.py, train_lstm.py, train_baselines.py, evaluate.py
 │   ├── vision/                      # train_pill_classifier.py, handwriting_ocr.py
 │   └── notebooks/                   # exploration & experiments
 ├── frontend/                        # React 19 + Vite + Tailwind CSS 4
@@ -678,40 +674,56 @@ salus/
 │       ├── pages/                   # auth/, patient/, nurse/, doctor/, admin/
 │       ├── layouts/                 # AuthLayout, AppLayout
 │       ├── components/
-│       ├── context/                 # AuthContext
+│       ├── context/                 # AuthContext, LiveContext (live WebSocket events)
 │       ├── routes/                  # role-based route tables
-│       └── services/                # api.js (Axios), socket.js (Socket.IO client)
+│       └── services/                # api.js (Axios), authApi.js, clinicalApi.js, socket.js (WebSocket client)
 ├── data/
 │   └── pk_brand_map.csv             # Pakistani brand → generic ingredient table (header only; raw data not committed)
 ├── docs/
-│   ├── diagrams/                    # architecture.png goes here
-│   ├── mockups/                     # UI mockup images
+│   ├── diagrams/                    # ERD and flow diagrams
+│   ├── screenshots/                 # screens from the current build
 │   ├── api/                         # one .md per module's endpoints
 │   └── database.md
-├── docker-compose.yml                # postgres:18 (+ backend service, commented out for now)
+├── docker-compose.yml                # postgres:18 + backend API
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## 📈 Development Status
 
-> 🚧 **The project is in development.** The scaffold below runs today -
-> backend, database, migrations, and frontend. Module business logic is
-> still being filled in incrementally (see each file's TODOs).
+Development follows the iterative model below: the foundation modules that
+every later module depends on are complete and connected end to end.
+
+| Module | Status | What works now |
+|---|:---:|---|
+| 1. Data Intake & Demonstration Generator | ✅ | LOINC-coded vitals and labs stored as FHIR Observations, validation and flags, NEWS2 on every full set, bedside entry and lab entry, entered-in-error corrections, FHIR export, demonstration generator with 3 scenarios plus PhysioNet replay and adjustable speed |
+| 2. Sepsis Prediction Engine | ✅ (model training on Kaggle) | Risk score with confidence for every new reading; qSOFA and NEWS2 baselines on the same readings; early-warning comparison per patient; LSTM and gradient boosting training/evaluation scripts for PhysioNet 2019 (`ml/sepsis`). Until trained weights are in `backend/models_store/`, the transparent SALUS Early Warning Score is used |
+| 8. Doctor & Nurse Dashboard | ✅ | Ward overview ranked by risk, patient record with charts and timeline, alerts with reasoning trace, acknowledge → escalate → resolve, admission and nurse assignment, live WebSocket updates, alert emails |
+| 9. Login & Role-Based Access | ✅ | Registration, email verification, password reset, JWT access + rotating refresh tokens, rate limiting, server-side role checks, staff approval |
+| 10. Administrator Control Panel | ✅ | Account approvals, users, runtime alert settings, system health, audit log, demo generator control |
+| 7. Patient Portal | 🟡 | Backend: medicines, dose reminders and history, adherence, family links. Frontend: patient sees their own record and readings in plain English and Urdu |
+| 3. Prescription Reading · 4. RiskBridge | 🟡 | First slices used by the patient portal (medicine records, interaction warnings) |
+| 5. Agents · 6. Assistant | ⏳ | Next development stages; folders hold the planned structure |
+
+Backend tests: `pytest` (324 tests).
+
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- **Docker Desktop** 4.4x+ (just for the local PostgreSQL container)
-- **Python 3.13** and **Node.js 24 LTS**
+- **Docker Desktop** (for PostgreSQL) or a local PostgreSQL 16+
+- **Python 3.13** and **Node.js 22+**
 - **Git**
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<your-org>/salus.git
-cd salus
+git clone https://github.com/habib-u-rahman/SALUS.git
+cd SALUS
 ```
 
 ### 2. Start PostgreSQL
@@ -720,28 +732,35 @@ cd salus
 docker compose up -d db
 ```
 
-### 3. Backend setup
+### 3. Backend
 
 ```powershell
 cd backend
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\activate            # Linux/macOS: source .venv/bin/activate
 pip install -r requirements/base.txt -r requirements/dev.txt
-copy .env.example .env   # then edit DATABASE_URL / JWT_SECRET / API keys as needed
+copy .env.example .env             # Linux/macOS: cp .env.example .env
+```
+
+Edit `backend/.env`: set `ADMIN_PASSWORD`, `DEMO_PASSWORD`, and a long random
+`JWT_SECRET` (e.g. `python -c "import secrets; print(secrets.token_hex(32))"`). Then:
+
+```powershell
 alembic upgrade head
-uvicorn app.main:app --reload
+python scripts/seed_auth.py --demo     # wards, admin, demo staff + waiting account requests
+python scripts/seed_clinical.py --demo # beds, Ali Raza + 3 stable patients, generator history
+python scripts/seed_dashboard.py       # nurse assignments, first risk scores
+python scripts/seed_portal.py --demo   # optional: patient portal medicines and reminders
+python -m uvicorn app.main:app --reload
 ```
 
 | Service | URL |
 |---|---|
-| Backend API docs | http://localhost:8000/docs |
+| API docs (Swagger) | http://localhost:8000/docs |
 | Health check | http://localhost:8000/health |
+| Live channel | ws://localhost:8000/ws/dashboard?token=… |
 
-`requirements/ai.txt` (PyTorch, LangGraph, ChromaDB, ...) is heavier and
-only needed once Modules 2/3/5/6 stop being stubs:
-`pip install -r requirements/ai.txt`.
-
-### 4. Frontend setup
+### 4. Frontend
 
 ```powershell
 cd frontend
@@ -750,14 +769,40 @@ npm install
 npm run dev
 ```
 
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
+Open http://localhost:5173.
 
-The home page (`/`) calls the backend's `/health` endpoint and shows
-"Backend: ok" once both are running.
+### Demo accounts
 
-### 5. Run tests
+| Role | Email | Password |
+|---|---|---|
+| Administrator | admin@salus-hospital.pk | your `ADMIN_PASSWORD` |
+| Doctor (Ward B - Medicine) | farhan.ali@salus-hospital.pk | your `DEMO_PASSWORD` |
+| Nurse (Ward B - Medicine) | sadia.batool@salus-hospital.pk | your `DEMO_PASSWORD` |
+| Patient (Ali Raza, bed 12) | ali.raza@example.com | your `DEMO_PASSWORD` |
+
+### 🎬 Demo walkthrough
+
+1. Sign in as the **doctor**, the **nurse** and the **administrator** in three browser windows (use a private window for each).
+2. Administrator (or doctor) → **Demo generator** → *Sepsis deterioration* → *Ali Raza* at **600×** → **Start**. Eight hours of readings arrive in under a minute. The generator stamps each reading with its time on the simulated clock, so chart times run ahead of the wall clock.
+3. Watch the doctor's ward overview: Ali's risk climbs live. When it crosses the threshold, an alert pops up for the doctor and the nurse - with the reasons.
+4. Nurse → **Acknowledge** → **Escalate to doctor** with a note. The doctor is notified at once.
+5. Doctor → open the alert → read *Why SALUS raised this alert* → **Record action & resolve**.
+6. Doctor → Ali's record → *Early warning vs bedside rules* compares when the model crossed the threshold with when qSOFA and NEWS2 fired. With the built-in score the gain is small; the trained LSTM is what the early-warning evaluation is about.
+7. Administrator → **Alert settings** → change the threshold; it applies immediately. **Audit log** shows every step above.
+8. Patient → sees their own readings in plain English and Urdu.
+
+### 5. Train the sepsis model (Kaggle)
+
+```bash
+pip install -r ml/requirements-ml.txt
+python ml/sepsis/train_lstm.py      --data <physionet-2019 folder> --out backend/models_store
+python ml/sepsis/train_baselines.py --data <physionet-2019 folder> --out backend/models_store
+python ml/sepsis/evaluate.py        --data <physionet-2019 folder> --models backend/models_store
+```
+
+With `sepsis_lstm.pt` in `backend/models_store/` and `pip install -r requirements/ai.txt`, the API uses the LSTM automatically.
+
+### 6. Run tests
 
 ```powershell
 cd backend

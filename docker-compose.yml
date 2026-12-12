@@ -1,5 +1,7 @@
-# Local dev stack: Postgres is active; the backend service is commented out
-# (run it directly with uvicorn during development instead).
+# Local stack: PostgreSQL, plus the backend API (optional - during
+# development you can also run the API directly with uvicorn).
+#   docker compose up -d db          database only
+#   docker compose up -d             database + API on http://localhost:8000
 # Belongs to: shared infrastructure, used by every module.
 
 services:
@@ -20,19 +22,18 @@ services:
       timeout: 5s
       retries: 10
 
-  # backend:
-  #   build: ./backend
-  #   restart: unless-stopped
-  #   env_file: ./backend/.env
-  #   environment:
-  #     DATABASE_URL: postgresql+psycopg://salus:salus@db:5432/salus
-  #   ports:
-  #     - "8000:8000"
-  #   depends_on:
-  #     db:
-  #       condition: service_healthy
-  #   volumes:
-  #     - ./backend:/app
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://salus:salus@db:5432/salus
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   salus_postgres_data:

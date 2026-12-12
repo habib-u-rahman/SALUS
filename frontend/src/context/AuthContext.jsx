@@ -1,9 +1,9 @@
 // Holds the logged-in user and tokens; exposes login/logout to the app.
 // Belongs to: Module 9 Login & Role-Based Access (frontend side).
 
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import * as authApi from '../services/authApi.js'
-import { clearSession, loadSession, saveSession } from '../services/tokenStore.js'
+import { clearSession, loadSession, saveSession, updateSession } from '../services/tokenStore.js'
 
 const AuthContext = createContext(null)
 
@@ -49,7 +49,23 @@ export function AuthProvider({ children }) {
     if (session?.refresh_token) authApi.logout(session).catch(() => {})
   }
 
-  // TODO: on app start, call GET /users/me to refresh the user from the server.
+  // On start, refresh the saved user from the server: an admin may have
+  // changed their role, ward or status since they last signed in.
+  useEffect(() => {
+    if (!loadSession()?.access_token) return
+    authApi
+      .me()
+      .then((fresh) => {
+        const next = { id: fresh.id, full_name: fresh.full_name, email: fresh.email, role: fresh.role,
+          status: fresh.status, ward: fresh.ward }
+        updateSession({ user: next })
+        setUser(next)
+      })
+      .catch(() => {
+        /* offline or session over: api.js already handles a dead session */
+      })
+  }, [])
+
   const value = { user, setUser, login, logout, completeSession }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

@@ -8,6 +8,7 @@ const english = {
   'nav.reminders': 'Reminders',
   'nav.ask': 'Ask SALUS',
   'nav.family': 'Family',
+  'nav.hospitalRecord': 'Hospital record',
   'nav.settings': 'Settings',
   'nav.signOut': 'Sign out',
   'footer.medical': 'SALUS gives guidance only. Always talk to your doctor before changing or stopping any medicine.',

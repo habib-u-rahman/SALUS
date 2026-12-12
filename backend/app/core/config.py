@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_DAYS: int = 7
     EMAIL_CODE_MINUTES: int = 10
 
-    CORS_ORIGINS: str = "http://localhost:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
     FRONTEND_URL: str = "http://localhost:5173"
 
     SMTP_HOST: str = ""
@@ -49,6 +49,18 @@ class Settings(BaseSettings):
     RXNAV_URL: str = "http://localhost:4000"
 
     SEPSIS_ALERT_THRESHOLD: float = 0.75
+    # Minutes after an alert is resolved during which the same patient
+    # cannot raise a new alert (alert grouping / rate limiting, Module 5/8).
+    ALERT_REPEAT_MINUTES: int = 60
+    # Hours of readings the risk model looks back over when scoring.
+    SCORING_WINDOW_HOURS: int = 6
+
+    # Background jobs (periodic rescoring sweep, health checks). Tests turn
+    # this off so no thread outlives a test.
+    SCHEDULER_ENABLED: bool = True
+    # Default speed of the demo generator (Module 1): 240x plays an
+    # 8 hour patient course in 2 minutes.
+    GENERATOR_DEFAULT_SPEED: float = 240.0
 
     # Module 9 login/registration limits (Part E "keep the limits in
     # settings" rather than hard-coding them in routes).

@@ -4,8 +4,8 @@ staff_profiles.ward_id points at. Pulled out of models/patient.py and
 built early (ahead of the rest of Module 8) because Module 9 registration
 and admin approval both need a real wards table to assign staff to.
 
-Belongs to: Module 8 Doctor & Nurse Dashboard (table only - beds and the
-patient/bed relationship are still TODO in models/patient.py).
+Belongs to: Module 8 Doctor & Nurse Dashboard (beds and patients live in
+models/patient.py).
 """
 
 from enum import StrEnum

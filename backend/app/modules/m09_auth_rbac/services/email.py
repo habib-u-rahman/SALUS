@@ -6,14 +6,25 @@ Belongs to: Module 9 Login & Role-Based Access.
 """
 
 import logging
+import re
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formataddr, formatdate, make_msgid
 from pathlib import Path
 
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _text_fallback(html: str) -> str:
+    """A plain-text alternative is good mail hygiene (and avoids the spam
+    score penalty some providers give HTML-only mail) - strip tags rather
+    than requiring every caller to hand-write one."""
+    return re.sub(r"\n{3,}", "\n\n", _TAG_RE.sub("", html)).strip()
 
 _TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
 
@@ -29,7 +40,14 @@ def _render(template_name: str, **context: str) -> str:
 def send_email(to_email: str, subject: str, html: str, text: str | None = None) -> None:
     """Send via SMTP using settings.SMTP_*; log to the console instead when
     settings.SMTP_HOST is empty (dev mode), so the demo works without a
-    real mail server."""
+    real mail server.
+
+    Never raises: a registration or password-reset request already
+    committed its DB changes before calling this, so a flaky SMTP
+    connection must not turn into a 500 that strands the user mid-flow
+    (they can always hit "resend code"). Failures are logged loudly
+    instead, since they're otherwise invisible.
+    """
     if not settings.SMTP_HOST:
         logger.info(
             "\n========== DEV EMAIL (no SMTP_HOST configured) ==========\n"
@@ -43,17 +61,24 @@ def send_email(to_email: str, subject: str, html: str, text: str | None = None) 
 
     message = MIMEMultipart("alternative")
     message["Subject"] = subject
-    message["From"] = settings.SMTP_FROM
+    message["From"] = formataddr(("SALUS", settings.SMTP_FROM))
     message["To"] = to_email
-    if text:
-        message.attach(MIMEText(text, "plain"))
+    message["Date"] = formatdate(localtime=True)
+    message["Message-ID"] = make_msgid(domain=settings.SMTP_FROM.rpartition("@")[2] or None)
+    message.attach(MIMEText(text or _text_fallback(html), "plain"))
     message.attach(MIMEText(html, "html"))
 
-    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as server:
-        server.starttls()
-        if settings.SMTP_USER:
-            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        server.sendmail(settings.SMTP_FROM, [to_email], message.as_string())
+    try:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
+            server.starttls()
+            if settings.SMTP_USER:
+                server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            server.sendmail(settings.SMTP_FROM, [to_email], message.as_string())
+    except Exception:
+        logger.exception("Failed to send email to %s (subject=%r)", to_email, subject)
+        return
+
+    logger.info("Sent email to %s (subject=%r)", to_email, subject)
 
 
 def send_verification_code_email(to_email: str, full_name: str, code: str) -> None:

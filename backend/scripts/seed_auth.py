@@ -68,7 +68,7 @@ def seed_admin(db) -> User:
 
     now = datetime.now(UTC)
     admin = User(
-        full_name="Usman Tariq",
+        full_name="Habib Ur Rahman",
         email=settings.ADMIN_EMAIL,
         mobile_number="+923001234550",
         password_hash=hash_password(settings.ADMIN_PASSWORD),

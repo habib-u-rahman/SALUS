@@ -257,7 +257,7 @@ Query params: `status` (`waiting` default | `approved` | `rejected`), `q`
 ## `GET /admin/account-requests/recent-decisions?hours=24`
 
 ```json
-[{ "id": "...", "full_name": "Dr. Farhan Ali", "role": "doctor", "decision": "approved", "decided_at": "...", "decided_by": "Usman Tariq" }]
+[{ "id": "...", "full_name": "Dr. Farhan Ali", "role": "doctor", "decision": "approved", "decided_at": "...", "decided_by": "Habib Ur Rahman" }]
 ```
 
 ## `GET /admin/account-requests/{user_id}`

@@ -46,7 +46,7 @@ class PatientAllergy(Base, TimestampMixin):
     )
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     recorded_by: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     fhir_json: Mapped[dict | None] = mapped_column(JSONB)
 

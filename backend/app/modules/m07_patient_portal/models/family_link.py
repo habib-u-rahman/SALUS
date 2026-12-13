@@ -41,7 +41,7 @@ class FamilyLink(Base, TimestampMixin):
 
     # The person looking after someone (always a real user account).
     owner_user_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     # The person looked after - their clinical Patient row (a dependent
     # has no user account at all; an adult family member's Patient row
@@ -67,7 +67,7 @@ class FamilyLink(Base, TimestampMixin):
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     removed_by: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
 
     owner: Mapped["User"] = relationship(foreign_keys=[owner_user_id])  # noqa: F821

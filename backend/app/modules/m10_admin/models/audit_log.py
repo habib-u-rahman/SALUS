@@ -30,7 +30,7 @@ class AuditLog(Base, TimestampMixin):
     )
 
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     actor_type: Mapped[ActorType] = mapped_column(
         SAEnum(ActorType, name="audit_actor_type", native_enum=True),

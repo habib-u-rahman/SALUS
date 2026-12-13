@@ -23,7 +23,7 @@ class Setting(Base, TimestampMixin):
     value: Mapped[dict | list | str | float | bool] = mapped_column(JSONB, nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid only

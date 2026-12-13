@@ -90,7 +90,7 @@ class Patient(Base, TimestampMixin):
     admitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     admission_reason: Mapped[str | None] = mapped_column(Text)
     attending_doctor_id: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
 
     status: Mapped[PatientStatus] = mapped_column(
@@ -102,7 +102,7 @@ class Patient(Base, TimestampMixin):
 
     # One portal account per clinical patient record.
     user_id: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id"), unique=True
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), unique=True
     )
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 

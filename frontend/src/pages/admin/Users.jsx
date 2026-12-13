@@ -8,7 +8,7 @@ import { Badge, Btn, Card, ErrorBanner, PageHeader, Spinner } from '../../compon
 import { useAuth } from '../../context/AuthContext.jsx'
 import useAsync from '../../hooks/useAsync.js'
 import { errorMessage } from '../../services/authApi.js'
-import { listUsers, updateUser } from '../../services/clinicalApi.js'
+import { deleteUser, listUsers, updateUser } from '../../services/clinicalApi.js'
 import { ROLE_LABEL } from '../../utils/format.js'
 
 const STATUS_STYLE = {
@@ -33,6 +33,17 @@ export default function Users() {
     try {
       const updated = await updateUser(u.id, { status })
       setData((list) => list.map((x) => (x.id === updated.id ? updated : x)))
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  async function remove(u) {
+    if (!window.confirm(`Permanently delete ${u.full_name}? This removes the account and cannot be undone.`)) return
+    setError('')
+    try {
+      await deleteUser(u.id)
+      setData((list) => list.filter((x) => x.id !== u.id))
     } catch (err) {
       setError(errorMessage(err))
     }
@@ -82,12 +93,19 @@ export default function Users() {
                       <Badge className={STATUS_STYLE[u.status]}>{u.status.replaceAll('_', ' ')}</Badge>
                     </td>
                     <td className="px-5 py-3 text-right">
-                      {u.id !== me.id && u.status === 'active' && (
-                        <Btn variant="secondary" onClick={() => setStatus(u, 'suspended')}>
-                          Suspend
-                        </Btn>
-                      )}
-                      {u.status === 'suspended' && <Btn onClick={() => setStatus(u, 'active')}>Re-activate</Btn>}
+                      <div className="flex justify-end gap-2">
+                        {u.id !== me.id && u.status === 'active' && (
+                          <Btn variant="secondary" onClick={() => setStatus(u, 'suspended')}>
+                            Suspend
+                          </Btn>
+                        )}
+                        {u.status === 'suspended' && <Btn onClick={() => setStatus(u, 'active')}>Re-activate</Btn>}
+                        {u.id !== me.id && (
+                          <Btn variant="danger" onClick={() => remove(u)}>
+                            Delete
+                          </Btn>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

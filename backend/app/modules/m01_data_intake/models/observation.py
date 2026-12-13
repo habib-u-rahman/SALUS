@@ -56,7 +56,7 @@ class Observation(Base, TimestampMixin):
         SAEnum(ObservationSource, name="observation_source", native_enum=True), nullable=False
     )
     entered_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     device_id: Mapped[str | None] = mapped_column(String(60))
     generator_run_id: Mapped[uuid.UUID | None] = mapped_column(

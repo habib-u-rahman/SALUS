@@ -38,7 +38,7 @@ class GeneratorRunOut(BaseModel):
     speed_factor: float
     interval_minutes: int
     status: str
-    started_by: uuid.UUID
+    started_by: uuid.UUID | None
     started_at: datetime
     finished_at: datetime | None
     readings_sent: int

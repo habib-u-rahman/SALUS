@@ -107,3 +107,28 @@ def update_user(
     )
     db.commit()
     return _to_item(db, user)
+
+
+@router.delete("/users/{user_id}", status_code=204)
+def delete_user(
+    user_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role(UserRole.ADMIN)),
+) -> None:
+    user = db.get(User, user_id)
+    if user is None:
+        raise AppError("not_found", "User not found.", 404)
+
+    if user.id == admin.id:
+        raise AppError("cannot_delete_self", "You cannot delete your own account.", 400)
+
+    log_action(
+        db,
+        action="admin.user_deleted",
+        actor_user_id=admin.id,
+        entity="user",
+        entity_id=user.id,
+        details={"full_name": user.full_name, "email": user.email, "role": user.role.value},
+    )
+    db.delete(user)
+    db.commit()

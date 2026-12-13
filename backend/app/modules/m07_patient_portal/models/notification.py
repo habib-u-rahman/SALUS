@@ -30,7 +30,7 @@ class Notification(Base, TimestampMixin):
     __tablename__ = "notifications"
 
     user_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     kind: Mapped[NotificationKind] = mapped_column(
         SAEnum(NotificationKind, name="notification_kind", native_enum=True), nullable=False

@@ -104,7 +104,7 @@ class Medication(Base, TimestampMixin):
         SAEnum(PrescriberType, name="prescriber_type", native_enum=True), nullable=False
     )
     prescriber_user_id: Mapped[uuid.UUID | None] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id")
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     prescriber_name: Mapped[str | None] = mapped_column(String(120))
     prescriber_clinic: Mapped[str | None] = mapped_column(String(120))
@@ -126,8 +126,8 @@ class Medication(Base, TimestampMixin):
     scan_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("medicine_scans.id")
     )
-    added_by_user_id: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    added_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     notes: Mapped[str | None] = mapped_column(Text)
 

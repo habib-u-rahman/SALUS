@@ -352,6 +352,73 @@ def test_admin_cannot_suspend_or_demote_self(client, db_session):
     assert demote.status_code == 400
 
 
+def test_admin_delete_user_removes_account(client, outbox, ward, db_session):
+    headers = _admin_headers(client, db_session)
+    _register_pending_doctor(client, outbox, ward, "deleteme@example.com", pmdc="77777-P")
+    user = db_session.query(User).filter(User.email == "deleteme@example.com").one()
+    user_id = user.id
+
+    response = client.delete(f"/api/v1/admin/users/{user_id}", headers=headers)
+    assert response.status_code == 204
+
+    assert db_session.get(User, user_id) is None
+    assert db_session.query(StaffProfile).filter(StaffProfile.user_id == user_id).first() is None
+
+    audit_rows = db_session.query(AuditLog).filter(AuditLog.action == "admin.user_deleted").all()
+    assert any(str(row.entity_id) == str(user_id) for row in audit_rows)
+
+    login = client.post(
+        "/api/v1/auth/login", json={"email": "deleteme@example.com", "password": STRONG_PASSWORD}
+    )
+    assert login.status_code == 401
+
+
+def test_admin_delete_user_not_found(client, db_session):
+    headers = _admin_headers(client, db_session)
+    response = client.delete(
+        "/api/v1/admin/users/00000000-0000-0000-0000-000000000000", headers=headers
+    )
+    assert response.status_code == 404
+
+
+def test_admin_cannot_delete_self(client, db_session):
+    admin = _make_admin(db_session, "deleteself@example.com")
+    login = client.post(
+        "/api/v1/auth/login", json={"email": "deleteself@example.com", "password": STRONG_PASSWORD}
+    ).json()
+    headers = {"Authorization": f"Bearer {login['access_token']}"}
+
+    response = client.delete(f"/api/v1/admin/users/{admin.id}", headers=headers)
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "cannot_delete_self"
+    assert db_session.get(User, admin.id) is not None
+
+
+def test_admin_delete_user_nulls_references_on_other_records(client, outbox, ward, db_session):
+    headers = _admin_headers(client, db_session)
+
+    # Reviewer doctor approves a second doctor's application, then gets deleted.
+    _register_pending_doctor(client, outbox, ward, "reviewer@example.com", pmdc="88881-P")
+    reviewer = db_session.query(User).filter(User.email == "reviewer@example.com").one()
+    client.post(f"/api/v1/admin/account-requests/{reviewer.id}/approve", json={}, headers=headers)
+    db_session.refresh(reviewer)
+
+    _register_pending_doctor(client, outbox, ward, "reviewed@example.com", pmdc="88882-P")
+    reviewed = db_session.query(User).filter(User.email == "reviewed@example.com").one()
+    reviewed_profile = db_session.query(StaffProfile).filter(StaffProfile.user_id == reviewed.id).one()
+    reviewed_profile.reviewed_by = reviewer.id
+    db_session.flush()
+    reviewed_profile_id = reviewed_profile.id
+
+    response = client.delete(f"/api/v1/admin/users/{reviewer.id}", headers=headers)
+    assert response.status_code == 204
+
+    db_session.expire_all()
+    surviving_profile = db_session.get(StaffProfile, reviewed_profile_id)
+    assert surviving_profile is not None
+    assert surviving_profile.reviewed_by is None
+
+
 def test_licence_not_found_label_for_bad_staff_id(client, outbox, ward, db_session):
     headers = _admin_headers(client, db_session)
     client.post(

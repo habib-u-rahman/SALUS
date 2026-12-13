@@ -9,6 +9,7 @@ const get = (url, params) => api.get(url, { params }).then((r) => r.data)
 const post = (url, body) => api.post(url, body).then((r) => r.data)
 const put = (url, body) => api.put(url, body).then((r) => r.data)
 const patch = (url, body) => api.patch(url, body).then((r) => r.data)
+const del = (url) => api.delete(url).then((r) => r.data)
 
 // ---- Dashboard (Module 8) ----
 export const listPatients = (params = {}) => get('/dashboard/patients', params)
@@ -59,6 +60,7 @@ export const updateSetting = (key, value) => put(`/admin/settings/${key}`, { val
 export const getAuditLogs = (params) => get('/admin/audit-logs', params)
 export const listUsers = (params) => get('/admin/users', params)
 export const updateUser = (id, body) => patch(`/admin/users/${id}`, body)
+export const deleteUser = (id) => del(`/admin/users/${id}`)
 export const listAccountRequests = (params) => get('/admin/account-requests', params)
 export const getAccountRequest = (id) => get(`/admin/account-requests/${id}`)
 export const getRecentDecisions = () => get('/admin/account-requests/recent-decisions')

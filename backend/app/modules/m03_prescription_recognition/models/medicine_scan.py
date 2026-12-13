@@ -40,8 +40,8 @@ class MedicineScan(Base, TimestampMixin):
     patient_id: Mapped[uuid.UUID] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("patients.id"), nullable=False
     )
-    uploaded_by: Mapped[uuid.UUID] = mapped_column(
-        PGUUID(as_uuid=True), ForeignKey("users.id"), nullable=False
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
+        PGUUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     kind: Mapped[ScanKind] = mapped_column(
         SAEnum(ScanKind, name="scan_kind", native_enum=True), nullable=False

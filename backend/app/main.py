@@ -95,6 +95,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def no_store_cache_headers(request, call_next):
+    """Every response here carries another user's medical/account data if
+    the browser's HTTP cache ever serves it back for a reused URL (GET
+    /portal/home, say) after a different user logs in on the same
+    browser - the cache key is the URL, not the Authorization header.
+    Without this, that's a real cross-patient data leak, not just a
+    staleness bug."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
 for router in (
     auth_router,
     users_router,

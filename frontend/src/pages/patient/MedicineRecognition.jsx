@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
+import { Card } from '../../components/ui/Card.jsx'
 import SelectField from '../../components/ui/SelectField.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
@@ -65,14 +66,18 @@ export default function MedicineRecognition() {
     try {
       const scan = await uploadPortalMedicineScan({ kind, file })
       const candidate = scan.candidates?.[0]
+      if (!candidate) {
+        setError(t('add.unreadable'))
+        return
+      }
       setDetails((current) => ({
         ...current,
-        brand_name: candidate?.brand || 'Brufen',
-        generic_name: candidate?.generic || 'Ibuprofen',
-        strength: candidate?.strength || '400 mg',
-        form: candidate?.form?.toLowerCase() || 'tablet',
-        dose_text: candidate?.strength || '400 mg',
-        frequency: candidate?.frequency || 'When needed',
+        brand_name: candidate.brand || '',
+        generic_name: candidate.generic || '',
+        strength: candidate.strength || '',
+        form: candidate.form?.toLowerCase() || 'tablet',
+        dose_text: candidate.strength || '',
+        frequency: candidate.frequency || 'When needed',
       }))
       setStep(2)
     } catch (err) {
@@ -154,12 +159,12 @@ export default function MedicineRecognition() {
           return (
             <div key={label} className="flex min-w-0 flex-1 items-center last:flex-none">
               <div className="flex shrink-0 items-center gap-2">
-                <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${reached ? 'bg-brand-900 text-white' : 'bg-[#e8edf5] text-[#7b8798]'}`}>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${reached ? 'bg-brand-900 text-white' : 'bg-brand-100 text-muted'}`}>
                   {number}
                 </span>
-                <span className={`whitespace-nowrap text-sm ${active ? 'font-bold text-ink' : reached ? 'font-medium text-ink' : 'font-medium text-[#7b8798]'}`}>{t(label)}</span>
+                <span className={`whitespace-nowrap text-sm ${active ? 'font-bold text-ink' : reached ? 'font-medium text-ink' : 'font-medium text-muted'}`}>{t(label)}</span>
               </div>
-              {number < steps.length && <span className="mx-3 h-px flex-1 bg-[#dfe5ed]" aria-hidden="true" />}
+              {number < steps.length && <span className="mx-3 h-px flex-1 bg-line" aria-hidden="true" />}
             </div>
           )
         })}
@@ -168,13 +173,13 @@ export default function MedicineRecognition() {
       {step === 1 && (
         <>
         <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('add.whatPhoto')}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setKind('box_or_strip')}
-                className={`rounded-xl px-4 py-4 text-left ${kind === 'box_or_strip' ? 'border-2 border-brand-600 bg-[#e8eff9]' : 'border border-line bg-white'}`}
+                className={`rounded-xl px-4 py-4 text-left ${kind === 'box_or_strip' ? 'border-2 border-brand-600 bg-brand-50' : 'border border-line bg-white'}`}
               >
                 <p className={`text-sm font-semibold ${kind === 'box_or_strip' ? 'text-brand-700' : 'text-ink'}`}>{t('add.boxStrip')}</p>
                 <p className="mt-1 text-xs text-muted">{t('add.boxStripHint')}</p>
@@ -182,7 +187,7 @@ export default function MedicineRecognition() {
               <button
                 type="button"
                 onClick={() => setKind('prescription')}
-                className={`rounded-xl px-4 py-4 text-left ${kind === 'prescription' ? 'border-2 border-brand-600 bg-[#e8eff9]' : 'border border-line bg-white'}`}
+                className={`rounded-xl px-4 py-4 text-left ${kind === 'prescription' ? 'border-2 border-brand-600 bg-brand-50' : 'border border-line bg-white'}`}
               >
                 <p className={`text-sm font-semibold ${kind === 'prescription' ? 'text-brand-700' : 'text-ink'}`}>{t('add.prescription')}</p>
                 <p className="mt-1 text-xs text-muted">{t('add.prescriptionHint')}</p>
@@ -192,7 +197,7 @@ export default function MedicineRecognition() {
             <div
               onDragOver={(event) => event.preventDefault()}
               onDrop={onDrop}
-              className="mt-4 grid h-[480px] place-items-center rounded-xl border-2 border-dashed border-brand-500/70 bg-[#fbfdff] px-5 text-center"
+              className="mt-4 grid h-[480px] place-items-center rounded-xl border-2 border-dashed border-brand-500/70 bg-brand-50/60 px-5 text-center"
             >
               <div className="flex max-w-lg flex-col items-center">
                 {preview ? (
@@ -209,7 +214,7 @@ export default function MedicineRecognition() {
                 <input ref={cameraRef} type="file" accept="image/jpeg,image/png" capture="environment" className="hidden" onChange={(event) => handleFile(event.target.files?.[0])} />
                 <div className="mt-4 flex justify-center gap-3">
                   <Button type="button" className="w-auto px-5" onClick={() => uploadRef.current?.click()}>{t('add.uploadPhoto')}</Button>
-                  <button type="button" onClick={() => cameraRef.current?.click()} className="h-11 rounded-xl border-2 border-brand-700 px-5 text-sm font-medium text-brand-800">{t('add.useCamera')}</button>
+                  <Button type="button" variant="outline" className="w-auto px-5" onClick={() => cameraRef.current?.click()}>{t('add.useCamera')}</Button>
                 </div>
 
                 {preview && (
@@ -241,9 +246,9 @@ export default function MedicineRecognition() {
                 )}
               </div>
             )}
-          </section>
+          </Card>
 
-          <aside className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('add.tips')}</h2>
             <ol className="mt-4 space-y-4">
               {['add.tipLight', 'add.tipName', 'add.tipOne', 'add.tipPrescription'].map((title, index) => (
@@ -256,9 +261,9 @@ export default function MedicineRecognition() {
                 </li>
               ))}
             </ol>
-          </aside>
+          </Card>
         </div>
-        <div className="mt-5 rounded-xl bg-[#eef3fa] px-5 py-3 text-sm font-medium text-brand-700">
+        <div className="mt-5 rounded-xl bg-brand-50 px-5 py-3 text-sm font-medium text-brand-700">
           {t('add.infoStrip')}
         </div>
         </>
@@ -266,7 +271,7 @@ export default function MedicineRecognition() {
 
       {step === 2 && (
         <div className="grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <div className="flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold">{t('add.takePhoto')}</h2>
               <button type="button" onClick={() => setStep(1)} className="text-sm font-medium text-brand-700 hover:underline">{t('add.retake')}</button>
@@ -275,9 +280,9 @@ export default function MedicineRecognition() {
               <div className="mt-4 grid h-[300px] place-items-center rounded-xl bg-slate-50 text-sm text-muted">{details.brand_name}</div>
             )}
             <p className="mt-3 text-xs text-muted">{t('add.privateNote')}</p>
-          </section>
+          </Card>
 
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('add.checkRead')}</h2>
             <p className="mt-1 text-sm text-muted">{t('add.checkHint')}</p>
             <div className="mt-4 rounded-lg border border-patient-success/20 bg-patient-success-bg px-3 py-2 text-sm text-patient-success">✓ {t('add.matched')}</div>
@@ -297,22 +302,22 @@ export default function MedicineRecognition() {
 
             <div className="mt-5 flex gap-3">
               <Button type="button" loading={loading} className="w-auto px-5" onClick={saveMedicine}>{t('add.save')}</Button>
-              <button type="button" onClick={() => navigate('/patient/medicines')} className="h-11 rounded-xl border-2 border-brand-700 px-5 text-sm font-medium text-brand-800">{t('add.cancel')}</button>
+              <Button type="button" variant="outline" className="w-auto px-5" onClick={() => navigate('/patient/medicines')}>{t('add.cancel')}</Button>
             </div>
-          </section>
+          </Card>
         </div>
       )}
 
       {step === 3 && (
-        <section className="mx-auto max-w-xl rounded-2xl border border-line bg-white p-10 text-center">
+        <Card className="mx-auto max-w-xl text-center" bodyClassName="p-10">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-patient-success-bg text-3xl text-patient-success">✓</span>
           <h2 className="mt-5 font-display text-2xl font-bold">{t('add.saved')}</h2>
           <p className="mt-2 text-sm text-muted">{t('add.savedHint')}</p>
           <div className="mt-6 flex justify-center gap-3">
             <Button type="button" className="w-auto px-5" onClick={() => navigate('/patient/medicines')}>{t('add.viewList')}</Button>
-            <button type="button" onClick={() => { setStep(1); setFile(null); setPreview(''); setDetails({ brand_name: '', generic_name: '', strength: '', form: 'tablet', dose_text: '', frequency: 'When needed', prescriber_name: 'No prescription (added by me', notes: '' }) }} className="h-11 rounded-xl border-2 border-brand-700 px-5 text-sm font-medium text-brand-800">{t('add.addAnother')}</button>
+            <Button type="button" variant="outline" className="w-auto px-5" onClick={() => { setStep(1); setFile(null); setPreview(''); setDetails({ brand_name: '', generic_name: '', strength: '', form: 'tablet', dose_text: '', frequency: 'When needed', prescriber_name: 'No prescription (added by me', notes: '' }) }}>{t('add.addAnother')}</Button>
           </div>
-        </section>
+        </Card>
       )}
     </div>
   )

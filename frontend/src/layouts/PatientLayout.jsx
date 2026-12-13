@@ -1,6 +1,6 @@
 // Patient portal shell with sidebar, top bar and footer. Belongs to: Module 7 Patient Portal.
 
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { t } from '../i18n/index.js'
 
@@ -20,7 +20,7 @@ function ShieldLogo() {
       <svg viewBox="0 0 24 28" className="size-full" fill="currentColor">
         <path d="M12 0 1 4v9c0 7.2 4.6 12.6 11 15 6.4-2.4 11-7.8 11-15V4z" />
       </svg>
-      <svg viewBox="0 0 18 10" className="absolute left-1/2 top-1/2 size-[18px] -translate-x-1/2 -translate-y-1/2" fill="none" stroke="#153f85" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 18 10" className="absolute left-1/2 top-1/2 size-[18px] -translate-x-1/2 -translate-y-1/2" fill="none" stroke="var(--color-brand-800)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M1 5h3l1.6-3 2.8 6L10.2 5H17" />
       </svg>
     </span>
@@ -61,6 +61,7 @@ function NavIcon({ name }) {
 export default function PatientLayout({ children, title = 'Home' }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const name = user?.full_name || 'Ayesha Khalid'
   const initials = name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
 
@@ -71,7 +72,7 @@ export default function PatientLayout({ children, title = 'Home' }) {
 
   return (
     <div className="min-h-screen bg-patient-surface text-ink">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-[220px] flex-col bg-gradient-to-b from-[#153d83] to-[#0b1f4a] px-4 py-6 text-white xl:w-[280px]">
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-[220px] flex-col bg-gradient-to-b from-brand-800 to-patient-sidebar px-4 py-6 text-white xl:w-[280px]">
         <div className="flex items-center gap-3 px-2">
           <ShieldLogo />
           <span className="font-display text-2xl font-bold">SALUS</span>
@@ -81,7 +82,7 @@ export default function PatientLayout({ children, title = 'Home' }) {
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => `flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-white/35 ${isActive ? 'bg-[#2d56c8]' : 'text-[#dbe7ff] hover:bg-white/10'}`}
+              className={({ isActive }) => `flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-white/35 ${isActive ? 'bg-brand-600' : 'text-white/80 hover:bg-white/10'}`}
             >
               <NavIcon name={item.icon} />
               <span>{t(item.label)}</span>
@@ -97,14 +98,14 @@ export default function PatientLayout({ children, title = 'Home' }) {
             </svg>
             {t('nav.settings')}
           </button>
-          <button type="button" onClick={onSignOut} className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-[#dbe7ff] hover:bg-white/10">
+          <button type="button" onClick={onSignOut} className="flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-white/80 hover:bg-white/10">
             <span aria-hidden="true">↪</span>{t('nav.signOut')}
           </button>
         </div>
       </aside>
 
       <div className="ml-[220px] flex min-h-screen flex-col xl:ml-[280px]">
-        <header className="flex h-[72px] shrink-0 items-center justify-between bg-white px-8">
+        <header key={`${pathname}-header`} className="animate-auth-header flex h-[72px] shrink-0 items-center justify-between bg-white px-8">
           <h1 className="font-display text-xl font-semibold">{title}</h1>
           <div className="flex items-center gap-4">
             <button type="button" className="h-10 rounded-full border border-line bg-white px-4 text-sm text-ink shadow-sm" aria-label="Switch language">
@@ -117,7 +118,7 @@ export default function PatientLayout({ children, title = 'Home' }) {
           </div>
         </header>
         <main className="flex flex-1 flex-col px-8 py-7">
-          <div className="flex-1">{children}</div>
+          <div key={`${pathname}-content`} className="animate-auth-card flex-1">{children}</div>
           <footer className="py-5 text-xs text-muted">{t('footer.medical')}</footer>
         </main>
       </div>

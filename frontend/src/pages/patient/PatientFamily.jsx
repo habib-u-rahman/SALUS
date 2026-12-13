@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Button from '../../components/ui/Button.jsx'
+import { Badge, Card, ErrorBanner, Spinner } from '../../components/ui/Card.jsx'
 import SelectField from '../../components/ui/SelectField.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
@@ -75,14 +77,13 @@ export default function PatientFamily() {
     }
   }
 
-  if (loading) return <div className="grid min-h-[420px] place-items-center text-sm text-muted" role="status">{t('family.loading')}</div>
+  if (loading) return <Spinner label={t('family.loading')} />
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-white p-8 text-center shadow-sm">
-        <p role="alert" className="text-sm text-danger">{error}</p>
-        <button type="button" onClick={loadFamily} className="mt-4 h-10 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('family.tryAgain')}</button>
-      </div>
+      <Card>
+        <ErrorBanner onRetry={loadFamily}>{error}</ErrorBanner>
+      </Card>
     )
   }
 
@@ -97,8 +98,7 @@ export default function PatientFamily() {
         <div className="mt-4 grid gap-5 lg:grid-cols-2">
           {family.cared_for.map((person) => {
             const initials = person.full_name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase()
-            const medicineCounts = { 'rashid-1': 7, 'hira-1': 1 }
-            const medicineCount = medicineCounts[person.patient_id] ?? 0
+            const medicineCount = person.medicines_total ?? 0
             const firstName = person.full_name.split(' ')[0]
             const maleRelations = ['Father', 'Son', 'Brother', 'Husband']
             const femaleRelations = ['Mother', 'Daughter', 'Sister', 'Wife']
@@ -108,35 +108,35 @@ export default function PatientFamily() {
                 ? t('family.openHer')
                 : `${t('family.openName')} ${firstName}'s medicines`
             return (
-              <article key={person.link_id} className="rounded-2xl border border-line bg-white p-5">
+              <Card key={person.link_id}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid size-12 place-items-center rounded-full text-sm font-semibold text-white ${person.full_name === 'Rashid Khan' ? 'bg-brand-700' : 'bg-[#168c9a]'}`}>{initials}</span>
+                  <span className={`grid size-12 place-items-center rounded-full text-sm font-semibold text-white ${person.full_name === 'Rashid Khan' ? 'bg-brand-700' : 'bg-brand-500'}`}>{initials}</span>
                   <div>
                     <h3 className="font-display text-lg font-semibold">{person.full_name}</h3>
                     <p className="text-sm text-muted">{person.relationship} · {person.age_years} years</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <span className="rounded-full bg-[#eef1f5] px-3 py-1 text-xs text-[#657184]">{medicineCount} {medicineCount === 1 ? t('family.medicineOne') : t('family.medicines')}</span>
+                  <Badge>{medicineCount} {medicineCount === 1 ? t('family.medicineOne') : t('family.medicines')}</Badge>
                   {person.open_warnings_count > 0 ? (
-                    <span className="rounded-full bg-[#fde8e8] px-3 py-1 text-xs font-medium text-[#b3261e]">{person.open_warnings_count} {t('family.warning')}</span>
+                    <Badge className="bg-danger/10 text-danger">{person.open_warnings_count} {t('family.warning')}</Badge>
                   ) : (
-                    <span className="rounded-full bg-patient-success-bg px-3 py-1 text-xs font-medium text-patient-success">{t('family.noIssues')}</span>
+                    <Badge className="bg-patient-success-bg text-patient-success">{t('family.noIssues')}</Badge>
                   )}
                 </div>
                 <p className="mt-3 text-sm text-ink">{t('family.nextDose')} {person.next_dose_text || t('family.noDose')}</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <button type="button" onClick={() => navigate(`/patient/medicines?for=${encodeURIComponent(person.patient_id)}`)} className="h-[54px] rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 px-5 text-sm font-medium text-white shadow-md shadow-brand-700/20">{openButtonLabel}</button>
-                  <button type="button" onClick={() => removeLink(person)} className="h-[54px] rounded-xl border-2 border-brand-700 bg-white px-5 text-sm font-medium text-brand-800">{t('family.remove')}</button>
+                  <Button type="button" className="h-[54px]" onClick={() => navigate(`/patient/medicines?for=${encodeURIComponent(person.patient_id)}&name=${encodeURIComponent(person.full_name)}`)}>{openButtonLabel}</Button>
+                  <Button type="button" variant="outline" className="h-[54px]" onClick={() => removeLink(person)}>{t('family.remove')}</Button>
                 </div>
-              </article>
+              </Card>
             )
           })}
         </div>
       </section>
 
       <div className="mt-5 grid items-stretch gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <section className="rounded-2xl border border-line bg-white p-5">
+        <Card>
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-full bg-brand-50 text-xl text-brand-700">+</span>
             <div><h2 className="font-display text-[28px] font-semibold">{t('family.link')}</h2><p className="text-sm text-muted">{t('family.linkHint')}</p></div>
@@ -164,21 +164,21 @@ export default function PatientFamily() {
             <div className="mt-2 flex flex-wrap gap-5">
               <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
                 <input type="checkbox" className="sr-only" checked={form.can_view_medicines} onChange={(event) => setForm((current) => ({ ...current, can_view_medicines: event.target.checked }))} />
-                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${form.can_view_medicines ? 'bg-patient-success text-white' : 'border border-[#aeb7c4] bg-white'}`} aria-hidden="true">{form.can_view_medicines ? '✓' : ''}</span>
+                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${form.can_view_medicines ? 'bg-patient-success text-white' : 'border border-line bg-white'}`} aria-hidden="true">{form.can_view_medicines ? '✓' : ''}</span>
                 <span>{t('family.viewMedicines')}</span>
               </label>
               <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
                 <input type="checkbox" className="sr-only" checked={form.can_get_reminders} onChange={(event) => setForm((current) => ({ ...current, can_get_reminders: event.target.checked }))} />
-                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${form.can_get_reminders ? 'bg-patient-success text-white' : 'border border-[#aeb7c4] bg-white'}`} aria-hidden="true">{form.can_get_reminders ? '✓' : ''}</span>
+                <span className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full ${form.can_get_reminders ? 'bg-patient-success text-white' : 'border border-line bg-white'}`} aria-hidden="true">{form.can_get_reminders ? '✓' : ''}</span>
                 <span>{t('family.getReminders')}</span>
               </label>
             </div>
             {formError && <p role="alert" className="mt-3 text-sm text-danger">{formError}</p>}
             <button type="submit" className="mt-4 h-11 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('family.send')}</button>
           </form>
-        </section>
+        </Card>
 
-        <aside className="rounded-2xl border border-line bg-white p-5">
+        <Card>
           <h2 className="font-display text-[28px] font-semibold">{t('family.how')}</h2>
           <ol className="mt-4 space-y-4 text-sm">
             <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">1</span><span>{t('family.how1')}</span></li>
@@ -187,7 +187,7 @@ export default function PatientFamily() {
             <li className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">4</span><span>{t('family.how4')}</span></li>
           </ol>
           <p className="mt-4 text-xs text-muted">{t('family.parentNote')}</p>
-        </aside>
+        </Card>
       </div>
     </div>
   )

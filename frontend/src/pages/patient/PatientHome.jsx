@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
+import { Badge, Card, EmptyState, ErrorBanner, Spinner } from '../../components/ui/Card.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
 import { getPortalHome, listPortalWarnings, markPortalDoseTaken, portalErrorMessage } from '../../services/portalApi.js'
@@ -66,15 +67,14 @@ export default function PatientHome() {
   }
 
   if (loading) {
-    return <div className="grid min-h-[420px] place-items-center text-sm text-muted" role="status">{t('home.loading')}</div>
+    return <Spinner label={t('home.loading')} />
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-white p-8 text-center shadow-sm">
-        <p role="alert" className="text-sm text-danger">{error}</p>
-        <Button type="button" className="mx-auto mt-4 w-40" onClick={reloadHome}>{t('home.tryAgain')}</Button>
-      </div>
+      <Card>
+        <ErrorBanner onRetry={reloadHome}>{error}</ErrorBanner>
+      </Card>
     )
   }
 
@@ -88,7 +88,7 @@ export default function PatientHome() {
   const groups = home.prescriber_groups || []
 
   if (home.today_doses.length === 0 && home.medicines_total === 0) {
-    return <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">{t('home.empty')}</div>
+    return <EmptyState title={t('home.empty')} />
   }
 
   return (
@@ -104,8 +104,8 @@ export default function PatientHome() {
             <svg className="size-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.3 3.5 2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.5a2 2 0 00-3.4 0z" /><path d="M12 9v4m0 4h.01" /></svg>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[#a85b00]">{home.open_warnings_count} {t('home.warningCount')}</p>
-            <p className="mt-1 text-sm text-[#7a4d00]">{home.top_warning_title}</p>
+            <p className="text-sm font-semibold text-patient-warning">{home.open_warnings_count} {t('home.warningCount')}</p>
+            <p className="mt-1 text-sm text-ink">{home.top_warning_title}</p>
           </div>
           <button
             type="button"
@@ -118,12 +118,12 @@ export default function PatientHome() {
       )}
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_rgba(15,27,61,.06)]">
+        <Card className="shadow-[0_8px_24px_rgba(15,27,61,.06)]">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-semibold">{t('home.todaysDoses')}</h2>
             <p className="text-sm text-muted"><span className="font-medium text-brand-700">{home.today_taken}</span> {t('home.ofTaken')} {home.today_total} {t('home.takenCount')}</p>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e7edf5]" role="progressbar" aria-label="Today's dose progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress)}>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-100" role="progressbar" aria-label="Today's dose progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress)}>
             <div className="h-full rounded-full bg-patient-success transition-all" style={{ width: `${progress}%` }} />
           </div>
 
@@ -134,7 +134,7 @@ export default function PatientHome() {
                 {dose.status === 'taken' ? (
                   <span className="grid size-8 place-items-center rounded-full border border-patient-success/20 bg-patient-success-bg text-patient-success" aria-label={t('home.taken')}>✓</span>
                 ) : dose.status === 'due' ? (
-                  <span className="grid size-8 place-items-center rounded-full border border-[#f0ae4d]/30 bg-[#fff7e8] text-[#c55d00]" aria-label={t('home.due')}>
+                  <span className="grid size-8 place-items-center rounded-full border border-patient-warning/30 bg-patient-warning-bg text-patient-warning" aria-label={t('home.due')}>
                     <svg className="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7" /><path d="M10 6v4l3 2" /></svg>
                   </span>
                 ) : (
@@ -150,19 +150,19 @@ export default function PatientHome() {
                   <p className="truncate text-xs text-muted">{dose.dose_text}{dose.timing_note ? ` · ${dose.timing_note}` : ''}</p>
                 </div>
                 {dose.status === 'taken' ? (
-                  <span className="rounded-full border border-patient-success/20 bg-patient-success-bg px-3 py-1 text-xs font-medium text-patient-success">{t('home.taken')}</span>
+                  <Badge className="border border-patient-success/20 bg-patient-success-bg text-patient-success">{t('home.taken')}</Badge>
                 ) : dose.status === 'due' ? (
-                  <button type="button" onClick={() => takeDose(dose)} className="rounded-full border border-[#f0ae4d]/30 bg-[#fff7e8] px-3 py-1 text-xs font-medium text-[#c55d00] hover:bg-[#fff1d5]">{t('home.due')}</button>
+                  <button type="button" onClick={() => takeDose(dose)} className="rounded-full border border-patient-warning/30 bg-patient-warning-bg px-3 py-1 text-xs font-medium text-patient-warning hover:bg-patient-warning-bg/70">{t('home.due')}</button>
                 ) : (
-                  <span className="rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">{t('home.upcoming')}</span>
+                  <Badge className="border border-brand-100 bg-brand-50 text-brand-700">{t('home.upcoming')}</Badge>
                 )}
               </div>
             ))}
           </div>
-        </section>
+        </Card>
 
         <div className="space-y-5">
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_rgba(15,27,61,.06)]">
+          <Card className="shadow-[0_8px_24px_rgba(15,27,61,.06)]">
             <h2 className="font-display text-lg font-semibold">{t('home.myMedicines')}</h2>
             <p className="mt-3 text-sm text-muted">
               <span className="mr-2 font-display text-4xl font-bold text-brand-700">{home.medicines_total}</span>
@@ -177,9 +177,9 @@ export default function PatientHome() {
               ))}
             </div>
             <button type="button" onClick={() => navigate('/patient/medicines')} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">{t('home.viewAll')} →</button>
-          </section>
+          </Card>
 
-          <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_rgba(15,27,61,.06)]">
+          <Card className="shadow-[0_8px_24px_rgba(15,27,61,.06)]">
             <h2 className="font-display text-lg font-semibold">{t('home.ask')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">{t('home.askDescription')}</p>
             <form className="mt-4 flex items-center gap-2" onSubmit={(event) => { event.preventDefault(); askSalus() }}>
@@ -193,7 +193,7 @@ export default function PatientHome() {
               />
               <Button type="submit" className="h-10 w-20 shrink-0 xl:h-11 xl:w-20">{t('home.askButton')}</Button>
             </form>
-          </section>
+          </Card>
         </div>
       </div>
     </div>

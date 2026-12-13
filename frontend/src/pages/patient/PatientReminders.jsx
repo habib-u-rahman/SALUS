@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, XAxis } from 'recharts'
+import { Btn, Card, ErrorBanner, Spinner } from '../../components/ui/Card.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import SelectField from '../../components/ui/SelectField.jsx'
 import { t } from '../../i18n/index.js'
@@ -113,31 +114,26 @@ export default function PatientReminders() {
     }
   }
 
-  if (loading) return <div className="grid min-h-[420px] place-items-center text-sm text-muted" role="status">{t('reminders.loading')}</div>
+  if (loading) return <Spinner label={t('reminders.loading')} />
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-white p-8 text-center shadow-sm">
-        <p role="alert" className="text-sm text-danger">{error}</p>
-        <button type="button" onClick={load} className="mt-4 h-10 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('reminders.tryAgain')}</button>
-      </div>
+      <Card>
+        <ErrorBanner onRetry={load}>{error}</ErrorBanner>
+      </Card>
     )
   }
 
-  const chartData = [
-    { label: 'Thu', value: 5, fill: '#1e4f9c' },
-    { label: 'Fri', value: 4, fill: '#e8b562' },
-    { label: 'Sat', value: 4, fill: '#e8b562' },
-    { label: 'Sun', value: 5, fill: '#1e4f9c' },
-    { label: 'Mon', value: 4, fill: '#e8b562' },
-    { label: 'Tue', value: 5, fill: '#1e4f9c' },
-    { label: 'Today', value: 2, fill: '#b3c3de' },
-  ]
+  const chartData = (adherence?.days || []).map((day) => ({
+    label: day.label,
+    value: day.had_missed ? 1 : 2,
+    fill: day.in_progress ? 'var(--color-brand-100)' : day.had_missed ? 'var(--color-patient-warning)' : 'var(--color-brand-700)',
+  }))
 
   return (
     <div>
       <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(330px,1fr)]">
-        <section className="flex min-h-[500px] flex-col rounded-2xl border border-line bg-white p-5">
+        <Card className="flex min-h-[500px] flex-col">
           <h2 className="font-display text-[28px] font-semibold">{t('reminders.title')}</h2>
           <p className="mt-1 text-sm text-muted">{t('reminders.subtitle')}</p>
           <div className="mt-4 divide-y divide-line">
@@ -158,9 +154,9 @@ export default function PatientReminders() {
                   aria-label={`${reminder.medicine_name} reminder`}
                   disabled={!reminder.ids.length}
                   onClick={() => toggleReminder(reminder)}
-                  className={`relative h-7 w-12 shrink-0 rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30 ${reminder.active ? 'border-brand-700 bg-brand-700' : 'border-[#e2e7ef] bg-[#e2e7ef]'} disabled:cursor-not-allowed`}
+                  className={`relative h-7 w-12 shrink-0 rounded-full border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30 ${reminder.active ? 'border-brand-700 bg-brand-700' : 'border-line bg-line/60'} disabled:cursor-not-allowed`}
                 >
-                  <span className={`absolute top-[3px] size-5 rounded-full border border-[#d6dde7] bg-white shadow-sm transition ${reminder.active ? 'left-[25px]' : 'left-[3px]'}`} />
+                  <span className={`absolute top-[3px] size-5 rounded-full border border-line bg-white shadow-sm transition ${reminder.active ? 'left-[25px]' : 'left-[3px]'}`} />
                 </button>
               </div>
             ))}
@@ -168,30 +164,30 @@ export default function PatientReminders() {
           <button type="button" onClick={() => setShowForm(true)} className="mt-4 self-start text-sm font-semibold text-brand-700 hover:underline">
             {t('reminders.add')}
           </button>
-        </section>
+        </Card>
 
         <div className="flex min-h-[500px] flex-col space-y-5">
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-[28px] font-semibold">{t('reminders.thisWeek')}</h2>
             <div className="mt-3 flex items-center gap-5">
               <div className="relative h-[130px] w-[130px] shrink-0">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={[{ value: adherence?.percent || 91 }, { value: 100 - (adherence?.percent || 91) }]} dataKey="value" innerRadius="78%" outerRadius="90%" startAngle={90} endAngle={-270} stroke="none">
-                      <Cell fill="#1a7f46" />
-                      <Cell fill="#e4eaf1" />
+                    <Pie data={[{ value: adherence?.percent ?? 0 }, { value: 100 - (adherence?.percent ?? 0) }]} dataKey="value" innerRadius="78%" outerRadius="90%" startAngle={90} endAngle={-270} stroke="none">
+                      <Cell fill="var(--color-patient-success)" />
+                      <Cell fill="var(--color-brand-100)" />
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="absolute inset-0 grid place-items-center text-[28px] font-bold text-[#1a7f46]">{adherence?.percent || 91}%</div>
+                <div className="absolute inset-0 grid place-items-center text-[28px] font-bold text-patient-success">{adherence?.percent ?? 0}%</div>
               </div>
-              <p className="text-[20px] text-muted">{adherence?.taken || 30} {t('home.ofTaken')} {adherence?.total || 33} {t('reminders.dosesTaken')}</p>
+              <p className="text-[20px] text-muted">{adherence?.taken ?? 0} {t('home.ofTaken')} {adherence?.total ?? 0} {t('reminders.dosesTaken')}</p>
             </div>
 
             <div className="mt-2 h-[170px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }} barCategoryGap="22%">
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#7b8798' }} />
+                  <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'var(--color-muted)' }} />
                   <Bar dataKey="value" size={56} radius={[6, 6, 0, 0]}>
                     {chartData.map((entry) => <Cell key={entry.label} fill={entry.fill} />)}
                   </Bar>
@@ -199,9 +195,9 @@ export default function PatientReminders() {
               </ResponsiveContainer>
             </div>
             <p className="mt-2 text-xs text-muted">{t('reminders.missed')}</p>
-          </section>
+          </Card>
 
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-[28px] font-semibold">{t('reminders.missedDoses')}</h2>
             {adherence?.missed_doses?.length ? (
               <div className="mt-3 divide-y divide-line">
@@ -214,12 +210,12 @@ export default function PatientReminders() {
               </div>
             ) : <p className="mt-3 text-sm text-muted">{t('reminders.empty')}</p>}
             <button type="button" onClick={openHistory} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">{t('reminders.seeHistory')}</button>
-          </section>
+          </Card>
         </div>
       </div>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#0f1b3d]/35 p-4" role="dialog" aria-modal="true" aria-labelledby="add-reminder-title">
+        <div className="animate-auth-card fixed inset-0 z-50 grid place-items-center bg-ink/35 p-4" role="dialog" aria-modal="true" aria-labelledby="add-reminder-title">
           <form onSubmit={saveReminder} className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl">
             <h2 id="add-reminder-title" className="font-display text-lg font-semibold">{t('reminders.addTitle')}</h2>
             <div className="mt-4 space-y-4">
@@ -228,15 +224,15 @@ export default function PatientReminders() {
               {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
             </div>
             <div className="mt-5 flex gap-3">
-              <button type="submit" className="h-11 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('reminders.save')}</button>
-              <button type="button" onClick={() => setShowForm(false)} className="h-11 rounded-xl border-2 border-brand-700 px-5 text-sm font-medium text-brand-800">{t('reminders.cancel')}</button>
+              <Btn type="submit" className="h-11">{t('reminders.save')}</Btn>
+              <Btn type="button" variant="secondary" onClick={() => setShowForm(false)} className="h-11">{t('reminders.cancel')}</Btn>
             </div>
           </form>
         </div>
       )}
 
       {showHistory && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-[#0f1b3d]/35 p-4" role="dialog" aria-modal="true" aria-labelledby="dose-history-title">
+        <div className="animate-auth-card fixed inset-0 z-50 grid place-items-center bg-ink/35 p-4" role="dialog" aria-modal="true" aria-labelledby="dose-history-title">
           <section className="w-full max-w-lg rounded-2xl border border-line bg-white p-5 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 id="dose-history-title" className="font-display text-[28px] font-semibold">{t('reminders.history')}</h2>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Badge, Btn, Card, EmptyState, ErrorBanner, Spinner } from '../../components/ui/Card.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
 import { listPortalMedicines, listPortalWarnings, portalErrorMessage } from '../../services/portalApi.js'
@@ -9,7 +10,9 @@ import { listPortalMedicines, listPortalWarnings, portalErrorMessage } from '../
 export default function PatientMedicines() {
   const navigate = useNavigate()
   const location = useLocation()
-  const patientId = new URLSearchParams(location.search).get('for')
+  const searchParams = new URLSearchParams(location.search)
+  const patientId = searchParams.get('for')
+  const viewingName = searchParams.get('name')
   const [medicines, setMedicines] = useState([])
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -55,15 +58,14 @@ export default function PatientMedicines() {
   })
 
   if (loading) {
-    return <div className="grid min-h-[420px] place-items-center text-sm text-muted" role="status">{t('medicines.loading')}</div>
+    return <Spinner label={t('medicines.loading')} />
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-white p-8 text-center shadow-sm">
-        <p role="alert" className="text-sm text-danger">{error}</p>
-        <button type="button" onClick={loadMedicines} className="mt-4 h-10 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('medicines.tryAgain')}</button>
-      </div>
+      <Card>
+        <ErrorBanner onRetry={loadMedicines}>{error}</ErrorBanner>
+      </Card>
     )
   }
 
@@ -71,7 +73,7 @@ export default function PatientMedicines() {
     <div>
       {patientId && (
         <div className="mb-5 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          {t('family.viewing')} {patientId === 'rashid-1' ? 'Rashid Khan' : 'Hira Khan'} {t('nav.medicines')}
+          {t('family.viewing')} {viewingName || ''} {t('nav.medicines')}
         </div>
       )}
 
@@ -84,21 +86,21 @@ export default function PatientMedicines() {
           onChange={(event) => setQuery(event.target.value)}
           className="[&>div:first-child]:hidden w-[440px] max-w-full"
         />
-        <button type="button" onClick={() => navigate('/patient/add-medicine')} className="h-11 shrink-0 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white shadow-sm hover:bg-brand-800">
+        <Btn type="button" onClick={() => navigate('/patient/add-medicine')} className="h-11 shrink-0">
           + {t('medicines.add')}
-        </button>
+        </Btn>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-5 rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">
-          {t('medicines.empty')}
+        <div className="mt-5">
+          <EmptyState title={t('medicines.empty')} />
         </div>
       ) : (
         <div className="mt-5 overflow-hidden rounded-xl border border-line bg-white">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="h-12 border-b border-[#e2e7ef] bg-[#f3f5f9] text-[13px] font-medium uppercase tracking-[0.04em] text-[#6f7c8f]">
+                <tr className="h-12 border-b border-line bg-patient-surface text-[13px] font-medium uppercase tracking-[0.04em] text-muted">
                   <th className="px-5">{t('medicines.medicine')}</th>
                   <th className="px-5">{t('medicines.dose')}</th>
                   <th className="px-5">{t('medicines.howOften')}</th>
@@ -130,9 +132,9 @@ export default function PatientMedicines() {
                       <td className="px-5 text-sm text-ink">{medicine.prescribed_by}</td>
                       <td className="px-5">
                         {needsReview ? (
-                          <span className="rounded-full border border-[#f4b35a]/40 bg-[#fff0d7] px-3 py-1 text-xs font-medium text-[#b45d00]">{t('medicines.checkDoctor')}</span>
+                          <Badge className="border border-patient-warning/40 bg-patient-warning-bg text-patient-warning">{t('medicines.checkDoctor')}</Badge>
                         ) : (
-                          <span className="rounded-full border border-patient-success/20 bg-patient-success-bg px-3 py-1 text-xs font-medium text-patient-success">{t('medicines.noIssues')}</span>
+                          <Badge className="border border-patient-success/20 bg-patient-success-bg text-patient-success">{t('medicines.noIssues')}</Badge>
                         )}
                       </td>
                       <td className="px-3 text-lg text-muted">›</td>

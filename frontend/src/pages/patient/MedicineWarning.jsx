@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Button from '../../components/ui/Button.jsx'
+import { Card, EmptyState, ErrorBanner, Spinner } from '../../components/ui/Card.jsx'
 import { t } from '../../i18n/index.js'
 import { acknowledgePortalWarning, getPortalWarning, portalErrorMessage } from '../../services/portalApi.js'
 import { formatPatientCheckedTime } from './patientTime.js'
@@ -75,20 +76,19 @@ export default function MedicineWarning() {
   }
 
   if (loading) {
-    return <div className="grid min-h-[420px] place-items-center text-sm text-muted" role="status">{t('warning.loading')}</div>
+    return <Spinner label={t('warning.loading')} />
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-white p-8 text-center shadow-sm">
-        <p role="alert" className="text-sm text-danger">{error}</p>
-        <button type="button" onClick={loadWarning} className="mt-4 h-10 rounded-xl bg-brand-700 px-5 text-sm font-medium text-white">{t('warning.tryAgain')}</button>
-      </div>
+      <Card>
+        <ErrorBanner onRetry={loadWarning}>{error}</ErrorBanner>
+      </Card>
     )
   }
 
   if (!warning) {
-    return <div className="rounded-2xl border border-line bg-white p-10 text-center text-sm text-muted">{t('warning.empty')}</div>
+    return <EmptyState title={t('warning.empty')} />
   }
 
   const checkedDate = formatPatientCheckedTime(warning.checked_at)
@@ -100,7 +100,7 @@ export default function MedicineWarning() {
       <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
         <div className="space-y-5">
           <section className="rounded-2xl border border-patient-warning/70 bg-patient-warning-bg p-5">
-            <p className="text-sm font-medium text-[#a85b00]">{t('warning.checkDoctor')}</p>
+            <p className="text-sm font-medium text-patient-warning">{t('warning.checkDoctor')}</p>
             <h1 className="mt-2 font-display text-2xl font-bold text-ink">{warning.title}</h1>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-patient-warning/20 bg-white px-4 py-3">
@@ -116,12 +116,12 @@ export default function MedicineWarning() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('warning.whatMeans')}</h2>
             <p className="mt-3 text-sm leading-relaxed text-ink">{warning.what_it_means}</p>
-          </section>
+          </Card>
 
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('warning.whatCanDo')}</h2>
             <ul className="mt-3 space-y-3">
               {(warning.what_you_can_do || []).map((item) => (
@@ -131,7 +131,7 @@ export default function MedicineWarning() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
 
           <div className="flex flex-wrap gap-3">
             <Button type="button" variant="outline" className="w-auto px-5" onClick={downloadSummary}>{t('warning.download')}</Button>
@@ -142,7 +142,7 @@ export default function MedicineWarning() {
         </div>
 
         <aside className="space-y-5">
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('warning.whereFrom')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">This warning is based on the official drug labels and interaction checks.</p>
             <div className="mt-3 space-y-2">
@@ -155,9 +155,9 @@ export default function MedicineWarning() {
               ))}
             </div>
             {checkedDate && <p className="mt-4 text-xs text-muted">{t('warning.checkedToday')}: {checkedDate}</p>}
-          </section>
+          </Card>
 
-          <section className="rounded-2xl border border-line bg-white p-5">
+          <Card>
             <h2 className="font-display text-lg font-semibold">{t('warning.askAbout')}</h2>
             <div className="mt-3 space-y-2">
               {suggestedQuestions.map((question) => (
@@ -171,7 +171,7 @@ export default function MedicineWarning() {
                 </button>
               ))}
             </div>
-          </section>
+          </Card>
         </aside>
       </div>
     </div>

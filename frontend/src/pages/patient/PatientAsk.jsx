@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { Btn, Card } from '../../components/ui/Card.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 import { t } from '../../i18n/index.js'
 import { askSalus, portalErrorMessage } from '../../services/portalApi.js'
@@ -55,7 +56,7 @@ export default function PatientAsk() {
 
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-      <section className="flex min-h-[560px] flex-col overflow-hidden rounded-2xl border border-line bg-white">
+      <Card className="flex min-h-[560px] flex-col overflow-hidden" bodyClassName="flex min-h-0 flex-1 flex-col p-0">
         <header className="px-5 pt-5">
           <h2 className="font-display text-xl font-semibold">{t('ask.questionsTitle')}</h2>
           <p className="mt-1 text-sm text-muted">{t('ask.questionsSubtitle')}</p>
@@ -68,12 +69,12 @@ export default function PatientAsk() {
                   <svg viewBox="0 0 24 28" className="size-5" fill="currentColor">
                     <path d="M12 0 1 4v9c0 7.2 4.6 12.6 11 15 6.4-2.4 11-7.8 11-15V4z" />
                   </svg>
-                  <svg viewBox="0 0 18 10" className="absolute size-3.5" fill="none" stroke="#153f85" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 18 10" className="absolute size-3.5" fill="none" stroke="var(--color-brand-800)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M1 5h3l1.6-3 2.8 6L10.2 5H17" />
                   </svg>
                 </span>
               )}
-              <div className={`max-w-[78%] ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-brand-700 px-4 py-3 text-sm text-white' : 'rounded-2xl rounded-bl-md bg-[#f1f5f9] px-4 py-3 text-sm text-ink'}`}>
+              <div className={`max-w-[78%] ${message.role === 'user' ? 'rounded-2xl rounded-br-md bg-brand-700 px-4 py-3 text-sm text-white' : 'rounded-2xl rounded-bl-md bg-brand-50 px-4 py-3 text-sm text-ink'}`}>
                 <p className="leading-relaxed">{message.text}</p>
                 {message.role === 'assistant' && message.sources && (
                   <p className="mt-2 text-xs text-muted">{t('ask.source')} {message.sources.join(' · ')}</p>
@@ -84,7 +85,7 @@ export default function PatientAsk() {
           {sending && (
             <div className="flex justify-start">
               <span className="mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-brand-900 text-white">•••</span>
-              <div className="rounded-2xl rounded-bl-md bg-[#f1f5f9] px-4 py-3 text-sm text-muted">…</div>
+              <div className="rounded-2xl rounded-bl-md bg-brand-50 px-4 py-3 text-sm text-muted">…</div>
             </div>
           )}
           <div ref={endRef} />
@@ -101,12 +102,12 @@ export default function PatientAsk() {
             onChange={(event) => setQuestion(event.target.value)}
             className="[&>div:first-child]:hidden min-w-0 flex-1"
           />
-          <button type="submit" className="h-11 w-20 shrink-0 rounded-xl bg-gradient-to-b from-brand-500 to-brand-700 text-sm font-medium text-white shadow-md shadow-brand-700/30">{t('ask.send')}</button>
+          <Btn type="submit" className="h-11 w-20 shrink-0">{t('ask.send')}</Btn>
         </form>
-      </section>
+      </Card>
 
       <aside className="space-y-5">
-        <section className="rounded-2xl border border-line bg-white p-5">
+        <Card>
           <h2 className="font-display text-lg font-semibold">{t('ask.trying')}</h2>
           <div className="mt-3 space-y-3">
             {suggestions.map((suggestion) => (
@@ -120,9 +121,9 @@ export default function PatientAsk() {
               </button>
             ))}
           </div>
-        </section>
+        </Card>
 
-        <section className="rounded-2xl border border-line bg-white p-5">
+        <Card>
           <h2 className="font-display text-lg font-semibold">{t('ask.answerIn')}</h2>
           <div className="mt-3 grid grid-cols-2 gap-3">
             {['English', 'اردو'].map((option) => (
@@ -130,16 +131,16 @@ export default function PatientAsk() {
                 key={option}
                 type="button"
                 onClick={() => setLanguage(option)}
-                className={`h-11 rounded-lg text-sm font-medium ${language === option ? 'border-2 border-brand-700 bg-[#e8eff9] text-brand-800' : 'border border-line bg-white text-ink'}`}
+                className={`h-11 rounded-lg text-sm font-medium ${language === option ? 'border-2 border-brand-700 bg-brand-50 text-brand-800' : 'border border-line bg-white text-ink'}`}
               >
                 {option}
               </button>
             ))}
           </div>
           {language === 'اردو' && <p className="mt-3 text-xs text-muted">{t('ask.urduNotice')}</p>}
-        </section>
+        </Card>
 
-        <section className="rounded-2xl bg-[#e8eef7] p-5">
+        <section className="rounded-2xl bg-brand-50 p-5">
           <h2 className="font-display text-base font-semibold text-brand-700">{t('ask.goodKnow')}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink">{t('ask.goodKnowText')}</p>
           <p className="mt-3 text-xs text-muted">{t('ask.sources')}</p>

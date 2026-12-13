@@ -45,6 +45,7 @@ class CaredForPersonOut(BaseModel):
     next_dose_text: str | None
     open_warnings_count: int
     is_dependent: bool  # no user account of their own
+    medicines_total: int
 
 
 class PendingInviteOut(BaseModel):

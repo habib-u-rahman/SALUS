@@ -13,7 +13,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.modules.m04_riskbridge.models.medication import MedicationWarning, WarningStatus
+from app.modules.m04_riskbridge.models.medication import (
+    Medication,
+    MedicationStatus,
+    MedicationWarning,
+    WarningStatus,
+)
 from app.modules.m07_patient_portal.models.family_link import FamilyLink, FamilyLinkStatus
 from app.modules.m07_patient_portal.models.notification import Notification, NotificationKind
 from app.modules.m07_patient_portal.models.reminder import DoseStatus, ScheduledDose
@@ -192,8 +197,16 @@ def add_dependent(
     return {
         "patient_id": patient.id, "link_id": link.id, "full_name": patient.full_name,
         "relationship": link.relationship_.value, "age_years": age_years(patient.date_of_birth),
-        "next_dose_text": None, "open_warnings_count": 0, "is_dependent": True,
+        "next_dose_text": None, "open_warnings_count": 0, "is_dependent": True, "medicines_total": 0,
     }
+
+
+def _medicines_total(db: Session, patient_id) -> int:
+    return (
+        db.query(Medication)
+        .filter(Medication.patient_id == patient_id, Medication.status == MedicationStatus.ACTIVE)
+        .count()
+    )
 
 
 def _next_dose_text(db: Session, patient: Patient, now: datetime) -> str | None:
@@ -243,6 +256,7 @@ def family_home(db: Session, owner: User, now: datetime) -> dict:
                 "relationship": link.relationship_.value, "age_years": age_years(patient.date_of_birth),
                 "next_dose_text": _next_dose_text(db, patient, now),
                 "open_warnings_count": open_warnings, "is_dependent": patient.user_id is None,
+                "medicines_total": _medicines_total(db, patient.id),
             }
         )
 
